@@ -1,396 +1,129 @@
+import { formatTime } from './utils';
+
 export interface PrintPrescriptionData {
   rx: any;
   patient: any;
   doctor: any;
 }
 
-export function printPrescription({ rx, patient, doctor }: PrintPrescriptionData) {
-  const patientUser = patient?.user || {};
-  const doctorUser = doctor || {};
-  const clinic = doctorUser?.doctor?.clinic || {};
+const medicationTypes: Record<string, string> = {
+  eyedrop: 'Eye Drops',
+  tablet: 'Tablet',
+  capsule: 'Capsule',
+  ointment: 'Ointment',
+  injection: 'Injection',
+  other: 'Other',
+};
 
-  const doctorName = doctorUser?.name ? `Dr. ${doctorUser.name}` : 'Attending Ophthalmologist';
-  const clinicName = clinic?.name || 'Ophthalmology Specialty Clinic';
-  const clinicAddress = clinic?.address || '';
-  const clinicPhone = clinic?.phone || doctorUser?.phone || '';
+// Prescription values are text, never markup in the separate print document.
+function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]!);
+}
 
-  const patientName = patientUser?.name || patient?.name || 'Patient';
-  const patientAge = patient?.age ? `${patient.age} Years` : 'N/A';
-  const patientGender = patient?.gender ? patient.gender.toUpperCase() : 'N/A';
-  const patientPhone = patientUser?.phone || patient?.phone || '';
-
-  const issuedDate = rx?.createdAt
-    ? new Date(rx.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-    : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-  const medicationsRows = (rx?.medications || [])
-    .map((med: any, index: number) => {
-      const eyeSideBadge = med.eyeSide
-        ? `<span class="eye-badge">${med.eyeSide.toUpperCase()} EYE</span>`
-        : '';
-      const times = med.scheduleTimes?.length
-        ? `<div class="med-times">Times: ${med.scheduleTimes.join(', ')}</div>`
-        : '';
-      const instructions = med.instructions
-        ? `<div class="med-instructions">"${med.instructions}"</div>`
-        : '';
-
-      return `
-        <tr>
-          <td style="width: 35px; text-align: center; font-weight: 800;">${index + 1}</td>
-          <td>
-            <div class="med-name">${med.name} ${eyeSideBadge}</div>
-            <div class="med-meta">${med.dosage || ''} • ${med.type || 'Medication'}</div>
-            ${instructions}
-          </td>
-          <td style="width: 140px;">
-            <div class="frequency">${med.frequency || 1}x ${med.frequencyUnit || 'daily'}</div>
-            ${times}
-          </td>
-          <td style="width: 90px; text-align: center; font-weight: 700;">
-            ${med.duration ? `${med.duration} Days` : 'As Directed'}
-          </td>
-        </tr>
-      `;
-    })
-    .join('');
-
-  const html = `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <title>Prescription - ${patientName}</title>
-      <style>
-        @page {
-          size: A4 portrait;
-          margin: 12mm 15mm;
-        }
-        * {
-          box-sizing: border-box;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-        body {
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-          color: #0f172a;
-          margin: 0;
-          padding: 16px;
-          background: #fff;
-          font-size: 13px;
-          line-height: 1.4;
-        }
-        .rx-card {
-          border: 2px solid #1e3a8a;
-          border-radius: 16px;
-          padding: 24px 28px;
-          position: relative;
-          min-height: 94vh;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-        }
-        .header {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          border-bottom: 2px solid #1e3a8a;
-          padding-bottom: 16px;
-          margin-bottom: 16px;
-        }
-        .doc-title {
-          font-size: 22px;
-          font-weight: 900;
-          color: #1e3a8a;
-          margin: 0 0 4px 0;
-          letter-spacing: -0.5px;
-        }
-        .doc-spec {
-          font-size: 13px;
-          font-weight: 700;
-          color: #0284c7;
-          margin: 0 0 4px 0;
-        }
-        .doc-meta {
-          font-size: 11px;
-          color: #64748b;
-          font-weight: 600;
-          margin: 0;
-        }
-        .clinic-box {
-          text-align: right;
-          max-width: 260px;
-        }
-        .clinic-name {
-          font-size: 16px;
-          font-weight: 900;
-          color: #0f172a;
-          margin: 0 0 4px 0;
-        }
-        .clinic-meta {
-          font-size: 11px;
-          color: #64748b;
-          margin: 2px 0;
-        }
-        .patient-banner {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-          padding: 12px 18px;
-          display: grid;
-          grid-template-columns: 2fr 1fr 1fr 1.5fr;
-          gap: 12px;
-          margin-bottom: 18px;
-        }
-        .patient-field-label {
-          font-size: 9px;
-          font-weight: 800;
-          color: #94a3b8;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          margin-bottom: 2px;
-        }
-        .patient-field-val {
-          font-size: 13px;
-          font-weight: 800;
-          color: #1e293b;
-        }
-        .diagnosis-section {
-          background: #eff6ff;
-          border-left: 4px solid #3b82f6;
-          border-radius: 6px;
-          padding: 10px 14px;
-          margin-bottom: 20px;
-        }
-        .diagnosis-title {
-          font-size: 10px;
-          font-weight: 900;
-          color: #2563eb;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          margin-bottom: 2px;
-        }
-        .diagnosis-text {
-          font-size: 14px;
-          font-weight: 800;
-          color: #1e3a8a;
-          margin: 0;
-        }
-        .rx-symbol {
-          font-family: Georgia, serif;
-          font-size: 36px;
-          font-weight: 900;
-          color: #1e3a8a;
-          line-height: 1;
-          margin-bottom: 8px;
-        }
-        .med-table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-bottom: 20px;
-        }
-        .med-table th {
-          background: #f1f5f9;
-          color: #475569;
-          font-size: 10px;
-          font-weight: 900;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          padding: 8px 10px;
-          border-top: 1px solid #cbd5e1;
-          border-bottom: 2px solid #cbd5e1;
-          text-align: left;
-        }
-        .med-table td {
-          padding: 10px;
-          border-bottom: 1px solid #e2e8f0;
-          vertical-align: top;
-        }
-        .med-name {
-          font-size: 14px;
-          font-weight: 900;
-          color: #0f172a;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .eye-badge {
-          display: inline-block;
-          background: #ea580c;
-          color: #fff;
-          font-size: 9px;
-          font-weight: 900;
-          padding: 2px 6px;
-          border-radius: 6px;
-          letter-spacing: 0.5px;
-        }
-        .med-meta {
-          font-size: 11px;
-          font-weight: 600;
-          color: #64748b;
-          margin-top: 2px;
-        }
-        .med-instructions {
-          font-size: 11px;
-          color: #059669;
-          font-style: italic;
-          margin-top: 4px;
-          font-weight: 600;
-        }
-        .frequency {
-          font-size: 12px;
-          font-weight: 800;
-          color: #1e293b;
-        }
-        .med-times {
-          font-size: 10px;
-          color: #64748b;
-          font-weight: 600;
-          margin-top: 2px;
-        }
-        .clinical-notes {
-          background: #fafafa;
-          border: 1px dashed #cbd5e1;
-          border-radius: 8px;
-          padding: 10px 14px;
-          margin-bottom: 24px;
-        }
-        .notes-label {
-          font-size: 9px;
-          font-weight: 800;
-          color: #64748b;
-          text-transform: uppercase;
-          margin-bottom: 2px;
-        }
-        .notes-content {
-          font-size: 12px;
-          color: #334155;
-          font-style: italic;
-          margin: 0;
-        }
-        .footer {
-          border-top: 1px solid #e2e8f0;
-          padding-top: 16px;
-          margin-top: auto;
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-        }
-        .brand-footer {
-          font-size: 10px;
-          color: #94a3b8;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.8px;
-        }
-        .signature-box {
-          text-align: center;
-          width: 200px;
-        }
-        .signature-line {
-          border-bottom: 1px dashed #475569;
-          height: 40px;
-          margin-bottom: 6px;
-        }
-        .signature-label {
-          font-size: 11px;
-          font-weight: 800;
-          color: #334155;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="rx-card">
-        <div>
-          <!-- Header -->
-          <div class="header">
-            <div>
-              <h1 class="doc-title">${doctorName}</h1>
-            </div>
-            <div class="clinic-box">
-              <h2 class="clinic-name">${clinicName}</h2>
-              ${clinicAddress ? `<p class="clinic-meta">${clinicAddress}</p>` : ''}
-              ${clinicPhone ? `<p class="clinic-meta">Tel: ${clinicPhone}</p>` : ''}
-            </div>
-          </div>
-
-          <!-- Patient Information -->
-          <div class="patient-banner">
-            <div>
-              <div class="patient-field-label">Patient Full Name</div>
-              <div class="patient-field-val">${patientName}</div>
-            </div>
-            <div>
-              <div class="patient-field-label">Age</div>
-              <div class="patient-field-val">${patientAge}</div>
-            </div>
-            <div>
-              <div class="patient-field-label">Gender</div>
-              <div class="patient-field-val">${patientGender}</div>
-            </div>
-            <div>
-              <div class="patient-field-label">Date Issued</div>
-              <div class="patient-field-val">${issuedDate}</div>
-            </div>
-          </div>
-
-          <!-- Rx Symbol -->
-          <div class="rx-symbol">℞</div>
-
-          <!-- Medications List -->
-          <table class="med-table">
-            <thead>
-              <tr>
-                <th style="text-align: center;">#</th>
-                <th>Medication & Regimen</th>
-                <th>Frequency & Time</th>
-                <th style="text-align: center;">Duration</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${medicationsRows}
-            </tbody>
-          </table>
-
-          <!-- Clinical Notes if available -->
-          ${
-            rx?.notes
-              ? `
-            <div class="clinical-notes">
-              <div class="notes-label">Doctor's Clinical Advice</div>
-              <p class="notes-content">"${rx.notes}"</p>
-            </div>
-          `
-              : ''
-          }
-        </div>
-
-        <!-- Footer -->
-        <div class="footer">
-          <div></div>
-          <div class="signature-box">
-            <div class="signature-line"></div>
-            <div class="signature-label">Doctor Signature & Stamp</div>
-          </div>
-        </div>
+export function buildPrescriptionHtml({ rx, patient }: PrintPrescriptionData) {
+  const patientName = patient?.user?.name || patient?.name || 'Patient';
+  const issuedDate = new Date(rx?.createdAt || Date.now()).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric',
+  });
+  const medicationsRows = (rx?.medications || []).map((med: any, index: number) => `
+    <article class="med-card">
+      <div class="med-heading">
+        <span class="number">${String(index + 1).padStart(2, '0')}</span>
+        <strong class="med-name" dir="auto">${escapeHtml(med.name)}</strong>
+        <span class="type-badge">${escapeHtml(medicationTypes[med.type] || med.type || 'Not specified')}</span>
+        ${med.eyeSide ? `<span class="eye-badge">${escapeHtml(({ both: 'Both eyes', right: 'Right eye', left: 'Left eye' } as Record<string, string>)[med.eyeSide] || med.eyeSide)}</span>` : ''}
       </div>
+      <div class="regimen">
+        <div><span class="label">Dose</span><strong dir="auto">${escapeHtml(med.dosage || 'Not specified')}</strong></div>
+        <div><span class="label">Frequency</span><strong>${escapeHtml(med.frequency || 1)}x ${escapeHtml(med.frequencyUnit || 'daily')}</strong></div>
+        <div><span class="label">Duration</span><strong>${med.duration ? `${escapeHtml(med.duration)} Days` : 'As Directed'}</strong></div>
+        ${med.scheduleTimes?.length ? `<div><span class="label">Times</span><strong>${med.scheduleTimes.map((time: string) => `<span style="white-space: nowrap">${escapeHtml(formatTime(time))}</span>`).join(', ')}</strong></div>` : ''}
+      </div>
+      ${med.instructions ? `<div class="instructions" dir="auto">${escapeHtml(med.instructions)}</div>` : ''}
+    </article>
+  `).join('');
 
-      <script>
-        window.onload = function() {
-          window.print();
-          window.onafterprint = function() {
-            window.close();
-          };
-        };
-      </script>
-    </body>
-    </html>
-  `;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Prescription - ${escapeHtml(patientName)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    /* A5 is 148 x 210 mm. Reserve 70 mm at both ends on EVERY page,
+       including continuation pages; never shrink or clip prescription text. */
+    @page { size: A5 portrait; margin: 70mm 8mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body {
+      margin: 0; color: #0f172a; background: #fff;
+      font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+      font-size: 8pt; line-height: 1.3;
+    }
+    .patient-banner {
+      display: grid; grid-template-columns: 2fr 0.7fr 0.9fr 1.25fr;
+      gap: 3mm; padding: 1.5mm 3mm; margin-bottom: 2mm;
+      background: #eef1fa; border: 0.2mm solid #dbe2f5;
+      border-left: 1mm solid #3e4998; border-radius: 2.5mm; break-inside: avoid;
+    }
+    .label { display: block; font-size: 6.5pt; font-weight: 600; color: #64748b; margin-bottom: 0.5mm; }
+    .value { font-weight: 800; color: #293164; }
+    .patient-banner > div, .med-card, .notes { overflow-wrap: anywhere; }
+    .med-card { border: 0.2mm solid #dbe2f5; border-radius: 2.5mm;
+      padding: 1.4mm 2.8mm; margin-bottom: 1.5mm; break-inside: avoid;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .med-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 2mm; }
+    .number { display: inline-flex; align-items: center; justify-content: center;
+      min-width: 4mm; height: 4mm; border-radius: 1.5mm; background: #eef1fa;
+      color: #3e4998; font-size: 7pt; font-weight: 800; }
+    .med-name { font-size: 9pt; font-weight: 800; flex: 1; min-width: 25mm; }
+    .type-badge, .eye-badge { font-size: 6.5pt; font-weight: 700; padding: 0.6mm 1.5mm;
+      border-radius: 1.2mm; border: 0.2mm solid #dbe2f5; color: #3e4998; background: #eef1fa; }
+    .eye-badge { color: #92400e; border-color: #fed7aa; background: #fff7ed; }
+    .regimen { display: grid; grid-template-columns: 1fr 1fr 0.9fr 1.4fr;
+      gap: 3mm; padding-top: 0.8mm; margin-top: 0.8mm; border-top: 0.2mm solid #eef1fa; }
+    .regimen strong { display: block; font-size: 7.5pt; font-weight: 700; }
+    .regimen .label { font-size: 6pt; margin-bottom: 0.5mm; }
+    .instructions { margin-top: 1mm; padding: 0.6mm 1.8mm; border-radius: 1mm;
+      background: #f0fdf4; border-left: 0.5mm solid #a7d9bd; color: #166534;
+      font-size: 7pt; white-space: pre-wrap; }
+    .notes { break-inside: avoid; margin-top: 1.5mm; border-left: 0.7mm solid #ef7d00;
+      background: #fffaf4; padding: 1.2mm 2mm; border-radius: 1mm; }
+    .notes strong { font-size: 6.5pt; font-weight: 600; color: #92400e; }
+    .notes p { margin: 0.5mm 0 0; font-size: 7.5pt; white-space: pre-wrap; orphans: 2; widows: 2; }
+    @media screen {
+      body { width: 148mm; min-height: 210mm; padding: 70mm 8mm; margin: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="patient-banner">
+    <div><div class="label">Patient name</div><div class="value" dir="auto">${escapeHtml(patientName)}</div></div>
+    <div><div class="label">Age</div><div class="value">${escapeHtml(patient?.age != null ? `${patient.age} Years` : 'N/A')}</div></div>
+    <div><div class="label">Gender</div><div class="value">${escapeHtml(patient?.gender ? String(patient.gender).charAt(0).toUpperCase() + String(patient.gender).slice(1).toLowerCase() : 'N/A')}</div></div>
+    <div><div class="label">Date issued</div><div class="value">${escapeHtml(issuedDate)}</div></div>
+  </div>
+  ${medicationsRows}
+  ${rx?.notes ? `<div class="notes"><strong>Clinical advice</strong><p dir="auto">${escapeHtml(rx.notes)}</p></div>` : ''}
+  <script>
+    window.onload = async function() {
+      await document.fonts.ready;
+      window.onafterprint = function() { window.close(); };
+      window.print();
+    };
+  </script>
+</body>
+</html>`;
+}
 
-  const printWindow = window.open('', '_blank', 'width=850,height=900');
+export function printPrescription(data: PrintPrescriptionData) {
+  const printWindow = window.open('', '_blank', 'width=650,height=900');
   if (printWindow) {
     printWindow.document.open();
-    printWindow.document.write(html);
+    printWindow.document.write(buildPrescriptionHtml(data));
     printWindow.document.close();
   }
 }

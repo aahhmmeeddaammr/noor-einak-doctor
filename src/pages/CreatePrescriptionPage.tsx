@@ -215,18 +215,18 @@ export default function CreatePrescriptionPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className={labelClass}>Treatment Title</label>
+                <label className={labelClass}>Treatment title</label>
                 <input {...register('title')} placeholder="e.g. Post-op Recovery Plan" className={inputClass} />
                 {errors.title && <p className="text-rose-500 text-xs font-bold mt-2">{errors.title.message}</p>}
               </div>
               <div>
-                <label className={labelClass}>Clinical Diagnosis</label>
+                <label className={labelClass}>Diagnosis</label>
                 <input {...register('diagnosis')} placeholder="e.g. Open-angle glaucoma" className={inputClass} />
               </div>
             </div>
 
             <div>
-              <label className={labelClass}>Additional Notes</label>
+              <label className={labelClass}>Clinical notes</label>
               <textarea {...register('notes')} rows={3} placeholder="Dietary instructions, follow-up warnings..." className={cn(inputClass, 'resize-none')} />
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function CreatePrescriptionPage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
-                    <label className={labelClass}>Medication Name</label>
+                    <label className={labelClass}>Medication name</label>
                     <MedicationSearchInput
                       value={watchedMedications[index]?.name || ''}
                       onChange={(name, type, catalog) => {
@@ -283,7 +283,7 @@ export default function CreatePrescriptionPage() {
                     />
                   </div>
                   <div>
-                    <label className={labelClass}>Administration Type</label>
+                    <label className={labelClass}>Dosage form</label>
                     <select {...register(`medications.${index}.type`)} className={inputClass}>
                       <option value="eyedrop">Eye Drops</option>
                       <option value="tablet">Tablet</option>
@@ -292,17 +292,19 @@ export default function CreatePrescriptionPage() {
                       <option value="injection">Injection</option>
                       <option value="other">Other</option>
                     </select>
+                    <p className="text-xs text-slate-500 mt-2">The form of the medicine, such as eye drops, tablets or ointment.</p>
                   </div>
                   <div>
-                    <label className={labelClass}>Dosage Per Admin</label>
-                    <input dir="auto" {...register(`medications.${index}.dosage`)} placeholder="e.g. 1 drop, 500mg" className={inputClass} />
-                    {errors.medications?.[index]?.dosage && <p className="text-rose-500 text-xs mt-2">Enter the dosage per administration.</p>}
+                    <label className={labelClass}>Dose per use</label>
+                    <input dir="auto" {...register(`medications.${index}.dosage`)} placeholder="e.g. 1 drop, 1 tablet, 5 mL" className={inputClass} />
+                    <p className="text-xs text-slate-500 mt-2">The amount to use each time, including the unit.</p>
+                    {errors.medications?.[index]?.dosage && <p className="text-rose-500 text-xs mt-2">Enter the amount to use each time.</p>}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   <div>
-                    <label className={labelClass}>{watchedMedications[index]?.frequencyUnit === 'hourly' ? 'Every (hours)' : 'Frequency'}</label>
+                    <label className={labelClass}>{({ daily: 'Times per day', hourly: 'Interval (hours)', weekly: 'Times per week', monthly: 'Times per month' } as Record<string, string>)[watchedMedications[index]?.frequencyUnit || 'daily'] || 'Frequency'}</label>
                     <input {...register(`medications.${index}.frequency`, {
                       valueAsNumber: true,
                       onChange: (event) => updateSuggestedTimes(index, event.target.valueAsNumber, getValues(`medications.${index}.frequencyUnit`)),
@@ -310,19 +312,19 @@ export default function CreatePrescriptionPage() {
                     {errors.medications?.[index]?.frequency && <p className="text-rose-500 text-xs mt-2">{errors.medications[index]?.frequency?.message}</p>}
                   </div>
                   <div>
-                    <label className={labelClass}>Unit</label>
+                    <label className={labelClass}>Dosing schedule</label>
                     <select {...register(`medications.${index}.frequencyUnit`, {
                       onChange: (event) => updateSuggestedTimes(index, getValues(`medications.${index}.frequency`), event.target.value),
                     })} className={inputClass}>
                       <option value="daily">Daily</option>
-                      <option value="hourly">Hourly</option>
+                      <option value="hourly">At hourly intervals</option>
                       <option value="weekly">Weekly</option>
                       <option value="monthly">Monthly</option>
                       <option value="as_needed">As Needed</option>
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass}>Eye Side (If Applicable)</label>
+                    <label className={labelClass}>Eye to treat (if applicable)</label>
                     <select {...register(`medications.${index}.eyeSide`)} className={inputClass}>
                       <option value="both">Both Eyes</option>
                       <option value="left">Left Eye Only</option>
@@ -330,7 +332,7 @@ export default function CreatePrescriptionPage() {
                     </select>
                   </div>
                   <div>
-                    <label className={labelClass}>Duration (Days)</label>
+                    <label className={labelClass}>Treatment duration (days)</label>
                     <input {...register(`medications.${index}.duration`, { setValueAs: (value) => value === '' ? undefined : Number(value) })} type="number" min={1} placeholder="Optional" className={inputClass} />
                     {errors.medications?.[index]?.duration && <p className="text-rose-500 text-xs mt-2">Enter a whole number of days.</p>}
                   </div>
@@ -338,8 +340,8 @@ export default function CreatePrescriptionPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 dark:bg-slate-800/30 p-6 rounded-2xl border border-slate-100 dark:border-slate-800">
                   <div>
-                    <label className={labelClass}>Schedule Times</label>
-                    <p className="text-xs text-slate-500 mb-3">Suggested times are editable. Review them for this patient.</p>
+                    <label className={labelClass}>Administration times</label>
+                    <p className="text-xs text-slate-500 mb-3">Times of day for each dose. Review and adjust the suggested times.</p>
                     <div className="flex flex-wrap items-center gap-3">
                       {watchedMedications[index]?.scheduleTimes?.map((_: string, tIdx: number) => (
                         <div key={tIdx} className="relative group/time">
@@ -384,7 +386,7 @@ export default function CreatePrescriptionPage() {
                     {errors.medications?.[index]?.scheduleTimes && <p className="text-rose-500 text-xs font-bold mt-2">{errors.medications[index]?.scheduleTimes?.message || 'Enter valid schedule times.'}</p>}
                   </div>
                   <div>
-                    <label className={labelClass}>Special Instructions</label>
+                    <label className={labelClass}>Directions for use</label>
                     <textarea {...register(`medications.${index}.instructions`)} dir="auto" rows={4} placeholder="e.g. Take after meals, shake well" className={inputClass} />
                   </div>
                 </div>

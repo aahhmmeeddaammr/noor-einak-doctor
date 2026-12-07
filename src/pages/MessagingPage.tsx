@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useConversations, useMessages, useSendMessage } from '@/features/messaging/hooks';
 import { cn, getInitials, timeAgo } from '@/lib/utils';
-import { Send, Search, Paperclip, Play, CheckCheck, Smile, ArrowUpRight, ExternalLink, Users2, Loader2, X, FileText, Download } from 'lucide-react';
+import { Send, Search, Paperclip, MessageSquare, Images, Play, CheckCheck, Smile, ArrowUpRight, ExternalLink, Users2, Loader2, X, FileText, Download } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { io, type Socket } from 'socket.io-client';
@@ -9,6 +9,8 @@ import apiClient, { BASE_URL } from '@/lib/api-client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar';
 import { uploadApi } from '@/features/upload/api';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
+import ConversationMedia from '@/components/messaging/ConversationMedia';
 import { Button } from '@/components/ui/Button';
 import toast from 'react-hot-toast';
 import { 
@@ -37,6 +39,7 @@ export default function MessagingPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [pendingFile, setPendingFile] = useState<any>(null);
   const [previewFile, setPreviewFile] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<'chat' | 'media'>('chat');
   const user = useAuthStore((s) => s.user);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -60,6 +63,9 @@ export default function MessagingPage() {
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     };
     const onMessage = (message: any) => {
+      if (message?.type && message.type !== 'text') {
+        queryClient.invalidateQueries({ queryKey: ['conversation-media', String(message.conversationId)] });
+      }
       if (message?.conversationId === selectedIdRef.current) {
         setAllMessages((current) => current.some((item) => String(item._id || item.id) === String(message._id || message.id))
           ? current
@@ -107,6 +113,7 @@ export default function MessagingPage() {
   useEffect(() => {
     setAllMessages([]);
     setPage(1);
+    setActiveTab('chat');
     lastMessageIdRef.current = '';
   }, [selectedId]);
 
@@ -227,6 +234,7 @@ export default function MessagingPage() {
     setPendingFile(null);
     sendMutation.mutate(payload, {
       onSuccess: (response: any) => {
+        if (sentFile) queryClient.invalidateQueries({ queryKey: ['conversation-media', conversationId] });
         if (selectedIdRef.current !== conversationId) return;
         const saved = response?.data || response;
         setAllMessages(current => {
@@ -441,6 +449,16 @@ export default function MessagingPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
+                  <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'chat' | 'media')}>
+                    <TabsList className="h-9 p-1">
+                      <TabsTrigger value="chat" className="px-3 py-1 text-xs gap-1.5">
+                        <MessageSquare size={13} /> Chat
+                      </TabsTrigger>
+                      <TabsTrigger value="media" className="px-3 py-1 text-xs gap-1.5">
+                        <Images size={13} /> Media
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
                   <Link to={`/patients/${selectedConv?.otherUser?.patient?._id || selectedConv?.otherUser?.patient?.id || selectedConv?.otherUser?._id}`}>
                     <button className="hidden sm:flex items-center gap-2 h-9 px-4 bg-slate-50 dark:bg-slate-800 hover:bg-pharco-orange transition-all text-slate-500 hover:text-white rounded-xl border border-slate-100 dark:border-slate-700 group/link dark:text-slate-400">
                       <span className="text-[9px] font-black uppercase tracking-widest">Medical Record</span>
@@ -450,7 +468,11 @@ export default function MessagingPage() {
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-4 pt-2 pb-0 md:px-6 md:pt-3 space-y-3 bg-slate-50/20 dark:bg-slate-950/10 custom-scrollbar scroll-smooth" ref={scrollContainerRef}>
+              {activeTab === 'media' && (
+                <ConversationMedia conversationId={selectedId} onOpen={setPreviewFile} />
+              )}
+
+              <div className={cn(activeTab === 'media' && 'hidden', "flex-1 overflow-y-auto px-4 pt-2 pb-0 md:px-6 md:pt-3 space-y-3 bg-slate-50/20 dark:bg-slate-950/10 custom-scrollbar scroll-smooth")} ref={scrollContainerRef}>
                 <div className="flex flex-col items-center gap-2 mb-2">
                   {(msgData as any)?.meta?.page < (msgData as any)?.meta?.pages && (
                     <button
@@ -534,7 +556,7 @@ export default function MessagingPage() {
                 <div ref={messagesEndRef} className="h-1" />
               </div>
 
-              <div className="p-4 bg-slate-50/50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800">
+              <div className={cn(activeTab === 'media' && 'hidden', "p-4 bg-slate-50/50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800")}>
                 <div className="max-w-4xl mx-auto flex flex-col gap-3">
                   {/* Pending File Preview */}
                   {pendingFile && (
@@ -636,7 +658,7 @@ export default function MessagingPage() {
                 controls 
                 autoPlay
               />
-            ) : previewFile?.fileType?.includes('pdf') ? (
+            ) : (previewFile?.mimeType || previewFile?.fileType)?.includes('pdf') ? (
               <iframe 
                 src={previewFile.fileUrl} 
                 className="w-full h-[80vh] rounded-lg border-none"

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { messagingApi } from './api';
 
 export function useStartConversation() {
@@ -39,5 +39,26 @@ export function useSendMessage(conversationId: string) {
       queryClient.invalidateQueries({ queryKey: ['messages', conversationId] });
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
+  });
+}
+
+const MEDIA_TYPES = ['image', 'video', 'audio', 'file'];
+
+/** Every attachment in a conversation, newest first, loaded page by page. */
+export function useConversationMedia(conversationId: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: ['conversation-media', conversationId],
+    queryFn: ({ pageParam }) =>
+      messagingApi.getMessages(conversationId, { page: pageParam, limit: 40, media: true }) as Promise<any>,
+    initialPageParam: 1,
+    getNextPageParam: (last: any) =>
+      last?.meta && last.meta.page < last.meta.pages ? last.meta.page + 1 : undefined,
+    select: (data) => ({
+      // The server filters with media=true; filtering again keeps this correct on older servers.
+      items: data.pages
+        .flatMap((p: any) => p?.data ?? [])
+        .filter((m: any) => MEDIA_TYPES.includes(m.type) && m.fileUrl),
+    }),
+    enabled: enabled && !!conversationId,
   });
 }

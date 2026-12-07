@@ -31,6 +31,9 @@ export default function Header() {
         if (path.startsWith('/messaging')) return 'Communication Center';
         if (path.startsWith('/articles')) return 'Knowledge Base';
         if (path.startsWith('/notifications')) return 'Notifications';
+        if (path === '/rewards/history') return 'Redemption History';
+        if (path.startsWith('/rewards')) return 'Rewards Catalog';
+        if (path.startsWith('/gamification')) return 'My Points';
         return 'Doctor Portal';
     };
 

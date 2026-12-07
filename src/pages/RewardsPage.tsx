@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import apiClient from '@/lib/api-client';
-import { Gift, Coins, AlertCircle, CheckCircle2, Download } from 'lucide-react';
+import { Gift, Coins, AlertCircle, CheckCircle2, Download, History } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/Dialog';
@@ -34,6 +35,7 @@ export default function RewardsPage() {
             queryClient.invalidateQueries({ queryKey: ['gamification-stats'] });
             queryClient.invalidateQueries({ queryKey: ['gamification-transactions'] });
             queryClient.invalidateQueries({ queryKey: ['rewards'] });
+            queryClient.invalidateQueries({ queryKey: ['my-redemptions'] });
             toast.success('Reward redeemed successfully!');
             setRedemptionData(response?.data?.redemption);
         },
@@ -57,12 +59,19 @@ export default function RewardsPage() {
                         <p className="text-sm text-slate-500 font-medium mt-1 dark:text-slate-400">Redeem your earned points for exclusive rewards.</p>
                     </div>
                 </div>
+                <div className="flex flex-wrap items-center gap-3">
+                <Link to="/rewards/history">
+                    <Button variant="outline" className="gap-2 font-bold h-full py-3">
+                        <History size={16} /> Redemption History
+                    </Button>
+                </Link>
                 <div className="flex items-center gap-3 bg-slate-50 px-5 py-3 rounded-xl border border-slate-100 dark:bg-slate-800 dark:border-slate-800">
                     <Coins size={20} className="text-amber-500" />
                     <div>
                         <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider dark:text-slate-400">Available Points</p>
                         <p className="text-xl font-bold text-slate-900 dark:text-slate-100">{points.toLocaleString()}</p>
                     </div>
+                </div>
                 </div>
             </div>
 

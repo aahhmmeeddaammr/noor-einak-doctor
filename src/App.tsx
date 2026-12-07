@@ -29,6 +29,7 @@ import ProfilePage from '@/pages/ProfilePage';
 import NotificationsPage from '@/pages/NotificationsPage';
 import GamificationPage from '@/pages/GamificationPage';
 import RewardsPage from '@/pages/RewardsPage';
+import RedemptionHistoryPage from '@/pages/RedemptionHistoryPage';
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/gamification" element={<GamificationPage />} />
             <Route path="/rewards" element={<RewardsPage />} />
+            <Route path="/rewards/history" element={<RedemptionHistoryPage />} />
           </Route>
 
           {/* Fallback */}

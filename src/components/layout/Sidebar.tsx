@@ -1,6 +1,6 @@
 import {
     LayoutDashboard, Users2, Microscope, MessageSquare,
-    Newspaper, ShieldCheck , Gift, Award
+    Newspaper, ShieldCheck , Gift, Award, History
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -39,7 +39,8 @@ export default function Sidebar() {
             title: "Loyalty & Rewards",
             items: [
                 { label: 'My Points', icon: Award, path: '/gamification' },
-                { label: 'Rewards Catalog', icon: Gift, path: '/rewards' },
+                { label: 'Rewards Catalog', icon: Gift, path: '/rewards', exact: true },
+                { label: 'Redemption History', icon: History, path: '/rewards/history' },
             ]
         }
     ];

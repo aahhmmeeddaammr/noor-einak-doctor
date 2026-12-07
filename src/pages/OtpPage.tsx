@@ -77,7 +77,7 @@ export default function OtpPage() {
 
   const onSubmit = () => {
     const code = digits.join('');
-    verifyMutation.mutate({ target, code, purpose });
+    verifyMutation.mutate({ target, code, purpose, checkOnly: purpose === 'password_reset' });
   };
 
   const handleResend = () => {

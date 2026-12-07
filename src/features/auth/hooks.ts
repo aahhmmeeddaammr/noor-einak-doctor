@@ -46,7 +46,12 @@ export function useVerifyOtp() {
 
   return useMutation({
     mutationFn: authApi.verifyOtp,
-    onSuccess: (response: any) => {
+    onSuccess: (response: any, variables) => {
+      if (variables.purpose === 'password_reset') {
+        toast.success('Code verified!');
+        navigate('/reset-password', { state: { target: variables.target, code: variables.code } });
+        return;
+      }
       if (response.data.accessToken) {
         setAuth({
           user: response.data.user,

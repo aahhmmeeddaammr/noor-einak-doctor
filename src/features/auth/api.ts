@@ -7,7 +7,7 @@ export const authApi = {
   registerDoctor: (data: Record<string, unknown>) =>
     apiClient.post('/auth/register/doctor', { ...data, role: 'doctor' }),
 
-  verifyOtp: (data: { target: string; code: string; purpose: string }) =>
+  verifyOtp: (data: { target: string; code: string; purpose: string; checkOnly?: boolean }) =>
     apiClient.post('/auth/verify-otp', data),
 
   resendOtp: (data: { target: string; purpose: string }) =>

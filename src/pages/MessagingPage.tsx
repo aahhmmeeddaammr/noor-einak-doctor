@@ -11,6 +11,7 @@ import { uploadApi } from '@/features/upload/api';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import ConversationMedia from '@/components/messaging/ConversationMedia';
+import { fixFileName } from '@/lib/fileName';
 import { Button } from '@/components/ui/Button';
 import toast from 'react-hot-toast';
 import { 
@@ -286,7 +287,7 @@ export default function MessagingPage() {
           onClick={() => setPreviewFile(msg)}
           className="mt-1 mb-1 group relative overflow-hidden rounded-xl border border-black/10 dark:border-white/10 shadow-sm cursor-pointer transition-transform hover:scale-[1.02]"
         >
-          <img src={msg.fileUrl} alt={msg.fileName} className="max-w-60 w-full h-auto max-h-80 object-cover" />
+          <img src={msg.fileUrl} alt={fixFileName(msg.fileName)} className="max-w-60 w-full h-auto max-h-80 object-cover" />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
             <Search className="text-white opacity-0 group-hover:opacity-100 w-6 h-6" />
           </div>
@@ -319,7 +320,7 @@ export default function MessagingPage() {
             <FileText size={20} />
           </div>
           <div className="flex flex-col min-w-0 pr-4">
-            <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-40">{msg.fileName || 'Document'}</p>
+            <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-40">{fixFileName(msg.fileName) || 'Document'}</p>
             <p className="text-[9px] text-slate-400 font-medium uppercase tracking-tight">Clinical Attachment</p>
           </div>
           <Download size={14} className="text-slate-300 group-hover:text-pharco-orange transition-colors" />
@@ -640,7 +641,7 @@ export default function MessagingPage() {
         <DialogContent className="max-w-4xl p-0 overflow-hidden bg-white dark:bg-slate-900 border-none shadow-2xl [&>button]:text-slate-400 [&>button]:hover:text-pharco-orange [&>button]:z-[100] [&>button]:bg-white/10 [&>button]:backdrop-blur-md [&>button]:rounded-full [&>button]:p-1">
           <DialogHeader className="absolute top-6 left-6 z-50 p-0">
              <div className="flex flex-col gap-1 border-l-4 border-pharco-orange pl-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md py-1 pr-6 rounded-r-xl">
-                <DialogTitle className="text-[#3e4998] dark:text-pharco-orange text-sm font-black uppercase tracking-wider">{previewFile?.fileName || 'Media Preview'}</DialogTitle>
+                <DialogTitle className="text-[#3e4998] dark:text-pharco-orange text-sm font-black uppercase tracking-wider">{fixFileName(previewFile?.fileName) || 'Media Preview'}</DialogTitle>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest">Clinical Diagnostic File</p>
              </div>
           </DialogHeader>
@@ -670,7 +671,7 @@ export default function MessagingPage() {
                   <FileText size={40} />
                 </div>
                 <div className="text-center">
-                  <h3 className="text-xl font-black text-white">{previewFile?.fileName}</h3>
+                  <h3 className="text-xl font-black text-white">{fixFileName(previewFile?.fileName)}</h3>
                   <p className="text-white/50 text-sm mt-2">This file type cannot be previewed directly.</p>
                 </div>
                 <a 

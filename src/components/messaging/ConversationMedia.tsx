@@ -1,7 +1,18 @@
 import { useMemo, useState } from 'react';
-import { FileText, Play, Download, Loader2, Images, Music } from 'lucide-react';
+import { FileText, Play, Download, Loader2, Images, Music, FileSpreadsheet, FileType2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useConversationMedia } from '@/features/messaging/hooks';
+import { fixFileName, fileKind, formatFileSize, KIND_LABEL, type FileKind } from '@/lib/fileName';
+
+const KIND_STYLE: Record<FileKind, { box: string; icon: typeof FileText }> = {
+  pdf: { box: 'bg-rose-50 text-rose-500 dark:bg-rose-500/10', icon: FileText },
+  word: { box: 'bg-blue-50 text-blue-500 dark:bg-blue-500/10', icon: FileType2 },
+  excel: { box: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10', icon: FileSpreadsheet },
+  audio: { box: 'bg-violet-50 text-violet-500 dark:bg-violet-500/10', icon: Music },
+  image: { box: 'bg-slate-100 text-slate-500', icon: FileText },
+  video: { box: 'bg-slate-100 text-slate-500', icon: FileText },
+  other: { box: 'bg-pharco-orange/5 text-pharco-orange', icon: FileText },
+};
 
 type Filter = 'all' | 'image' | 'video' | 'file';
 
@@ -92,11 +103,11 @@ export default function ConversationMedia({ conversationId, onOpen }: Props) {
                   <button
                     key={m._id || m.id}
                     onClick={() => onOpen(m)}
-                    aria-label={m.fileName || m.type}
+                    aria-label={fixFileName(m.fileName) || m.type}
                     className="relative aspect-square rounded-xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 group cursor-pointer"
                   >
                     {m.type === 'image' ? (
-                      <img src={m.thumbnailUrl || m.fileUrl} alt={m.fileName || ''} loading="lazy"
+                      <img src={m.thumbnailUrl || m.fileUrl} alt={fixFileName(m.fileName)} loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     ) : (
                       <>
@@ -120,26 +131,33 @@ export default function ConversationMedia({ conversationId, onOpen }: Props) {
             <section key={`d-${month}`}>
               <h4 className="text-[11px] font-bold text-slate-400 mb-2">{month}</h4>
               <ul className="space-y-2">
-                {list.map((m) => (
-                  <li key={m._id || m.id}>
-                    <button
-                      onClick={() => onOpen(m)}
-                      className="w-full flex items-center gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-pharco-orange transition-all text-left group cursor-pointer"
-                    >
-                      <span className="w-10 h-10 rounded-lg bg-pharco-orange/5 flex items-center justify-center text-pharco-orange shrink-0">
-                        {m.type === 'audio' ? <Music size={20} /> : <FileText size={20} />}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{m.fileName || 'Document'}</span>
-                        <span className="block text-[10px] text-slate-400">
-                          {new Date(m.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
-                          {m.fileSize ? ` · ${(m.fileSize / 1024 / 1024 >= 1 ? `${(m.fileSize / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(m.fileSize / 1024))} KB`)}` : ''}
+                {list.map((m) => {
+                  const name = fixFileName(m.fileName) || 'Document';
+                  const kind = fileKind(name, m.mimeType, m.type);
+                  const { box, icon: Icon } = KIND_STYLE[kind];
+                  const size = formatFileSize(m.fileSize);
+                  return (
+                    <li key={m._id || m.id}>
+                      <button
+                        onClick={() => onOpen(m)}
+                        className="w-full flex items-center gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-pharco-orange transition-all text-left group cursor-pointer"
+                      >
+                        <span className={cn('w-10 h-10 rounded-lg flex items-center justify-center shrink-0', box)}>
+                          <Icon size={20} />
                         </span>
-                      </span>
-                      <Download size={14} className="text-slate-300 group-hover:text-pharco-orange shrink-0" />
-                    </button>
-                  </li>
-                ))}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate" dir="auto" title={name}>{name}</span>
+                          <span className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+                            <span className="px-1.5 py-px rounded bg-slate-100 dark:bg-slate-800 font-bold tracking-wide">{KIND_LABEL[kind]}</span>
+                            <span>{new Date(m.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                            {size && <span>· {size}</span>}
+                          </span>
+                        </span>
+                        <Download size={14} className="text-slate-300 group-hover:text-pharco-orange shrink-0" />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}

@@ -142,11 +142,19 @@ export default function ProfilePage() {
   };
 
   const onSubmit = (values: ProfileFormValues) => {
+    // After a successful save: clear picked files and mark the form clean so the "Sync profile" bar closes
+    const mutateOpts = {
+      onSuccess: () => {
+        setSelectedAvatar(null);
+        setSelectedCover(null);
+        reset(values);
+      },
+    };
     // If no images are selected, we can send as plain JSON
     if (!selectedAvatar && !selectedCover) {
       // Don't resend existing image URLs (an empty one would wipe the saved image)
       const { avatarUrl: _a, coverUrl: _c, ...payload } = values;
-      updateMutation.mutate({ ...payload, specialization: 'Ophthalmology' } as any);
+      updateMutation.mutate({ ...payload, specialization: 'Ophthalmology' } as any, mutateOpts);
       return;
     }
 
@@ -175,7 +183,7 @@ export default function ProfilePage() {
       formData.append('cover', selectedCover);
     }
 
-    updateMutation.mutate(formData as any);
+    updateMutation.mutate(formData as any, mutateOpts);
   };
 
   if (isLoading) {

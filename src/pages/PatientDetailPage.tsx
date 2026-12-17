@@ -30,10 +30,13 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import dayjs from 'dayjs';
 import { getIopAverage, getIopReadings } from '@/lib/iop';
+import { PatientTestTab } from '@/components/patients/PatientTestTab';
+import { TEST_TABS } from '@/lib/testEntries';
 
 const tabs = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'IOP Tracking', icon: TrendingUp },
+  ...TEST_TABS.map((t) => ({ label: t.label, icon: t.icon })),
   { label: 'Prescriptions', icon: Pill },
   { label: 'Tests & Medical Records', icon: Activity },
   { label: 'Medication Reminders', icon: Bell }
@@ -163,6 +166,17 @@ export default function PatientDetailPage() {
     setRecordCctOS('');
 
     if (documentInputRef.current) documentInputRef.current.value = '';
+  };
+
+  const openAddTest = (dbValue: string) => {
+    const type = TEST_TYPES.find((t) => t.dbValue === dbValue);
+    if (type) {
+      setSelectedTestType(type);
+      setRecordCctOD('');
+      setRecordCctOS('');
+    }
+    setActiveTab('Tests & Medical Records');
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
   const handleRecordFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1409,6 +1423,17 @@ export default function PatientDetailPage() {
             </motion.div>
           </AnimatePresence>
         </TabsContent>
+
+        {TEST_TABS.map((config) => (
+          <TabsContent key={config.key} value={config.label} className="mt-0">
+            <PatientTestTab
+              config={config}
+              records={patient?.medicalRecords || []}
+              tests={patient?.medicalTests || []}
+              onAdd={() => openAddTest(config.dbValues[0])}
+            />
+          </TabsContent>
+        ))}
 
         <TabsContent value="Medication Reminders">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-8 shadow-sm">

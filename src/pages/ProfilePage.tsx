@@ -17,7 +17,7 @@ const profileSchema = z.object({
   clinic: z.object({
     name: z.string().min(2, 'Clinic name is required'),
     address: z.string().min(5, 'Clinic address is required'),
-    governorate: z.string().min(2, 'Governorate is required').optional(),
+    governorate: z.string().optional(),
     phone: z.string().min(10, 'Clinic phone is required'),
     addressLink: z.string().optional(),
   }),
@@ -144,7 +144,9 @@ export default function ProfilePage() {
   const onSubmit = (values: ProfileFormValues) => {
     // If no images are selected, we can send as plain JSON
     if (!selectedAvatar && !selectedCover) {
-      updateMutation.mutate({ ...values, phone: values.phone, specialization: 'Ophthalmology' } as any);
+      // Don't resend existing image URLs (an empty one would wipe the saved image)
+      const { avatarUrl: _a, coverUrl: _c, ...payload } = values;
+      updateMutation.mutate({ ...payload, specialization: 'Ophthalmology' } as any);
       return;
     }
 

@@ -169,14 +169,29 @@ export default function PatientDetailPage() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const isAccepted = file.type.startsWith('image/') || file.type === 'application/pdf';
+    // Browsers/OS often report PDFs with an empty or generic type (e.g. on Windows or
+    // when a PDF viewer is not registered), so fall back to the file extension.
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const extMime: Record<string, string> = {
+      pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+      webp: 'image/webp', heic: 'image/heic', heif: 'image/heif',
+    };
+    const generic = !file.type || file.type === 'application/octet-stream' || file.type === 'binary/octet-stream';
+    const resolvedType = generic ? (extMime[ext] || file.type) : file.type;
+    const isAccepted = resolvedType.startsWith('image/') || resolvedType === 'application/pdf';
     if (!isAccepted) {
       toast.error('Please upload a PDF or image file');
       event.target.value = '';
       return;
     }
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error('File is too large. Choose a file under 100 MB.');
+      event.target.value = '';
+      return;
+    }
 
-    setRecordFile(file);
+    // Re-wrap so the request carries the correct content type for the server.
+    setRecordFile(resolvedType === file.type ? file : new File([file], file.name, { type: resolvedType, lastModified: file.lastModified }));
   };
 
   const clearRecordFile = () => {
@@ -845,7 +860,7 @@ export default function PatientDetailPage() {
                       <input
                         ref={documentInputRef}
                         type="file"
-                        accept="application/pdf,image/*"
+                        accept="application/pdf,.pdf,image/*"
                         className="hidden"
                         onChange={handleRecordFileChange}
                       />

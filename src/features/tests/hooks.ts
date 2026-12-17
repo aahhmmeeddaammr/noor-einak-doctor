@@ -50,7 +50,13 @@ export function useUploadTestForPatient() {
       toast.success('Test added to the patient record');
     },
     onError: (error: any) => {
-      toast.error(error.error?.message || error.message || 'Failed to add test');
+      const status = error?.response?.status;
+      toast.error(
+        error.error?.message ||
+        (status === 413 ? 'File is too large. Choose a smaller PDF or image.' : '') ||
+        error.message ||
+        'Failed to add test'
+      );
     },
   });
 }

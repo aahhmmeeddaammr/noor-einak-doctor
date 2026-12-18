@@ -14,14 +14,14 @@ export interface TestTabConfig {
   dbValues: string[];
   icon: LucideIcon;
   /** Numeric tests are charted; the rest are report galleries. */
-  numeric?: { unit: string; normalMin: number; normalMax: number; label: string };
+  numeric?: { unit: string; normalMin: number; normalMax: number; label: string; /** Physically possible range; values outside are almost certainly typos. */ plausibleMin: number; plausibleMax: number };
 }
 
 export const TEST_TABS: TestTabConfig[] = [
   {
     key: 'pachymetry', label: 'Pachymetry', title: 'Pachymetry · Corneal Thickness', subtitle: 'Central corneal thickness trend',
     dbValues: ['Pachymetry Test', 'Corneal Thickness'], icon: Ruler,
-    numeric: { unit: 'µm', normalMin: 500, normalMax: 560, label: 'Thickness' },
+    numeric: { unit: 'µm', normalMin: 500, normalMax: 560, label: 'Thickness', plausibleMin: 300, plausibleMax: 800 },
   },
   { key: 'fundoscopy', label: 'Fundoscopy', title: 'Fundoscopy · Fundus Photography', subtitle: 'Retina & optic disc reports', dbValues: ['Fundus Photography'], icon: ScanEye },
   { key: 'perimetry', label: 'Perimetry', title: 'Perimetry · Visual Field', subtitle: 'Visual field test reports', dbValues: ['Visual Field Test'], icon: Eye },
@@ -45,6 +45,8 @@ export interface TestEntry {
   doctorNotes?: string;
   cctOD: number | null;
   cctOS: number | null;
+  /** True when the readings were not stored as numbers and were read out of the patient's note. */
+  readingsFromNote?: boolean;
 }
 
 const num = (v: unknown): number | null => {
@@ -59,6 +61,18 @@ const dayOf = (v: unknown): string | null => {
   const day = s.slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(day) && dayjs(day).isValid() ? day : null;
 };
+
+const CCT_TYPES = ['Corneal Thickness', 'Pachymetry Test'];
+
+/** Older submissions kept the value only in the description, e.g. "Corneal Thickness: OS: 555 µm". */
+export function readingsFromDescription(description: unknown): { od: number | null; os: number | null } {
+  const text = typeof description === 'string' ? description : '';
+  const pick = (eye: 'OD' | 'OS') => {
+    const m = text.match(new RegExp(`\\b${eye}\\b\\s*[:=\\-]?\\s*(\\d+(?:[.,]\\d+)?)`, 'i'));
+    return m ? num(m[1].replace(',', '.')) : null;
+  };
+  return { od: pick('OD'), os: pick('OS') };
+}
 
 function filesOf(item: any): TestFile[] {
   if (Array.isArray(item.attachments) && item.attachments.length) {
@@ -83,6 +97,13 @@ export function getTestEntries(records: any[], tests: any[], dbValues: string[])
     const files = filesOf(item);
     const created = item.createdAt ? new Date(item.createdAt).getTime() : dayjs(date).valueOf();
     const status = fromRecord ? 'approved' : (item.status || 'approved');
+    let cctOD = num(item.cctOD) ?? previous?.cctOD ?? null;
+    let cctOS = num(item.cctOS) ?? previous?.cctOS ?? null;
+    let readingsFromNote = previous?.readingsFromNote ?? false;
+    if (CCT_TYPES.includes(item.testType) && cctOD === null && cctOS === null) {
+      const parsed = readingsFromDescription(item.description);
+      if (parsed.od !== null || parsed.os !== null) { cctOD = parsed.od; cctOS = parsed.os; readingsFromNote = true; }
+    }
     byId.set(id, {
       id,
       testType: item.testType,
@@ -94,8 +115,9 @@ export function getTestEntries(records: any[], tests: any[], dbValues: string[])
       files: previous && previous.files.length > files.length ? previous.files : files,
       description: item.description || previous?.description,
       doctorNotes: item.doctorNotes || previous?.doctorNotes,
-      cctOD: num(item.cctOD) ?? previous?.cctOD ?? null,
-      cctOS: num(item.cctOS) ?? previous?.cctOS ?? null,
+      cctOD,
+      cctOS,
+      readingsFromNote,
     });
   };
 

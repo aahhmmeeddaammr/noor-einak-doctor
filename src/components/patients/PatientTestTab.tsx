@@ -230,6 +230,8 @@ function Viewer({ entry, startIndex, config, onClose, onRefresh, refreshing }: {
   const review = (status: 'approved' | 'rejected' | 'reupload_requested') =>
     reviewMutation.mutate({ id: entry.id, status, doctorNotes: notes.trim() || undefined }, { onSuccess: onClose });
   const hasReadings = !!config.numeric && (entry.cctOD !== null || entry.cctOS !== null);
+  const outOfRange = (v: number | null) => v !== null && !!config.numeric && (v < config.numeric.plausibleMin || v > config.numeric.plausibleMax);
+  const implausible = [entry.cctOD !== null && outOfRange(entry.cctOD) ? `OD ${entry.cctOD}` : '', entry.cctOS !== null && outOfRange(entry.cctOS) ? `OS ${entry.cctOS}` : ''].filter(Boolean);
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -297,14 +299,23 @@ function Viewer({ entry, startIndex, config, onClose, onRefresh, refreshing }: {
           </div>
           {config.numeric && (
             hasReadings ? (
-              <div className="flex gap-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 px-4 py-3 text-sm font-black">
-                <span style={{ color: OD }}>OD {entry.cctOD ?? '—'}</span>
-                <span style={{ color: OS }}>OS {entry.cctOS ?? '—'}</span>
-                <span className="text-[11px] font-bold text-slate-400 self-center">{config.numeric.unit}</span>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 px-4 py-3 text-sm font-black">
+                  <span style={{ color: OD }}>OD {entry.cctOD ?? '—'}</span>
+                  <span style={{ color: OS }}>OS {entry.cctOS ?? '—'}</span>
+                  <span className="text-[11px] font-bold text-slate-400">{config.numeric.unit}</span>
+                  {entry.readingsFromNote && <span className="ml-auto text-[10px] font-bold text-slate-400">taken from the patient’s note</span>}
+                </div>
+                {implausible.length > 0 && (
+                  <div role="alert" className="flex gap-2.5 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-800 dark:text-rose-200">
+                    <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                    <span>{implausible.join(' and ')} {config.numeric.unit} is outside the possible range ({config.numeric.plausibleMin}–{config.numeric.plausibleMax} {config.numeric.unit}) and looks like a typing mistake. Consider requesting a re-upload instead of approving it.</span>
+                  </div>
+                )}
               </div>
             ) : (
               <p className="rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 px-4 py-3 text-xs font-semibold text-slate-500">
-                No measurements were entered with this submission{total === 0 ? ' and no file was attached' : ''}. You can request a re-upload from the patient.
+                No readings were found in this submission{total === 0 ? ' and no file was attached' : ''}. You can request a re-upload from the patient.
               </p>
             )
           )}
@@ -346,15 +357,25 @@ function Viewer({ entry, startIndex, config, onClose, onRefresh, refreshing }: {
 // ─── numeric chart (pachymetry) ───────────────────────────────────────
 
 function CctChart({ entries, eye, config }: { entries: TestEntry[]; eye: EyeFilter; config: TestTabConfig }) {
-  const { normalMin, normalMax, unit } = config.numeric!;
-  const data = [...entries].filter((e) => e.cctOD !== null || e.cctOS !== null).reverse()
-    .map((e) => ({ label: dayjs(e.date).format('MMM D'), full: dayjs(e.date).format('MMMM D, YYYY'), od: e.cctOD, os: e.cctOS }));
-  if (data.length === 0) return <div className="h-72 flex items-center justify-center text-sm font-bold text-slate-400">No measurements in this range</div>;
+  const { normalMin, normalMax, unit, plausibleMin, plausibleMax } = config.numeric!;
+  const ok = (v: number | null) => (v !== null && v >= plausibleMin && v <= plausibleMax ? v : null);
+  const hidden = entries.filter((e) => (e.cctOD !== null && ok(e.cctOD) === null) || (e.cctOS !== null && ok(e.cctOS) === null)).length;
+  const data = [...entries].map((e) => ({ label: dayjs(e.date).format('MMM D'), full: dayjs(e.date).format('MMMM D, YYYY'), od: ok(e.cctOD), os: ok(e.cctOS) }))
+    .filter((d) => d.od !== null || d.os !== null).reverse();
+  if (data.length === 0) {
+    return (
+      <div className="h-72 flex flex-col items-center justify-center gap-1 text-center">
+        <p className="text-sm font-bold text-slate-400">No valid measurements to chart</p>
+        {hidden > 0 && <p className="text-xs text-rose-500 font-semibold">{hidden} reading{hidden === 1 ? '' : 's'} outside {plausibleMin}–{plausibleMax} {unit} {hidden === 1 ? 'was' : 'were'} left out — likely a typing mistake.</p>}
+      </div>
+    );
+  }
   const values = data.flatMap((d) => [d.od, d.os]).filter((v): v is number => v !== null);
   const min = Math.floor((Math.min(normalMin, ...values) - 30) / 10) * 10;
   const max = Math.ceil((Math.max(normalMax, ...values) + 30) / 10) * 10;
   return (
-    <div className="h-72 w-full">
+    <div className="w-full">
+      <div className="h-72">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 16, left: -8, bottom: 0 }}>
           <ReferenceArea y1={normalMin} y2={normalMax} fill="#10b981" fillOpacity={0.08} />
@@ -366,6 +387,8 @@ function CctChart({ entries, eye, config }: { entries: TestEntry[]; eye: EyeFilt
           {eye !== 'od' && <Line type="monotone" dataKey="os" stroke={OS} strokeWidth={2.5} dot={{ r: 4 }} connectNulls />}
         </LineChart>
       </ResponsiveContainer>
+      </div>
+      {hidden > 0 && <p className="mt-2 text-[11px] font-semibold text-rose-500">{hidden} reading{hidden === 1 ? '' : 's'} outside {plausibleMin}–{plausibleMax} {unit} {hidden === 1 ? 'was' : 'were'} left out of the chart — likely a typing mistake.</p>}
     </div>
   );
 }
@@ -522,10 +545,11 @@ export function PatientTestTab({ config, records, tests, onAdd, onRefresh, refre
                         <span className="text-xs font-black text-slate-700 dark:text-slate-200">{dayjs(e.date).format('MMM D, YYYY')}</span>
                         <StatusPill status={e.status} />
                       </div>
-                      <div className="flex gap-4 text-sm font-black">
-                        {eye !== 'os' && <span style={{ color: OD }}>OD {e.cctOD ?? '—'}</span>}
-                        {eye !== 'od' && <span style={{ color: OS }}>OS {e.cctOS ?? '—'}</span>}
-                        <span className="text-[10px] font-bold text-slate-400 self-center">{numeric.unit}</span>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-black">
+                        {eye !== 'os' && <span className="whitespace-nowrap" style={{ color: OD }}>OD {e.cctOD ?? '—'}</span>}
+                        {eye !== 'od' && <span className="whitespace-nowrap" style={{ color: OS }}>OS {e.cctOS ?? '—'}</span>}
+                        <span className="text-[10px] font-bold text-slate-400">{numeric.unit}</span>
+                        {[e.cctOD, e.cctOS].some((v) => v !== null && (v < numeric.plausibleMin || v > numeric.plausibleMax)) && <span className="rounded-full bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 text-[9px] font-black whitespace-nowrap">Check value</span>}
                       </div>
                       {e.doctorNotes && <p className="text-[11px] text-slate-500">{e.doctorNotes}</p>}
                       <button type="button" onClick={() => setViewer({ id: e.id, index: 0 })}

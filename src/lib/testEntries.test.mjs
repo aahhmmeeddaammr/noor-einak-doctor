@@ -35,3 +35,19 @@ test('filters by eye, status and sorts by date', () => {
   assert.deepEqual(filterEntries(entries, { ...base, eye: 'od' }).map((e) => e.id), ['c', 'a']);
   assert.deepEqual(filterEntries(entries, { ...base, status: 'pending_review', sort: 'oldest' }).map((e) => e.id), ['c']);
 });
+
+test('reads pachymetry values from the note when they were not stored as numbers', () => {
+  const tests = [{ _id: 'p1', testType: 'Pachymetry Test', status: 'pending_review', eye: 'Left', testDate: '2026-10-07', description: 'Corneal Thickness: OS: 5555 µm' }];
+  const [entry] = getTestEntries([], tests, ['Pachymetry Test']);
+  assert.equal(entry.cctOS, 5555);
+  assert.equal(entry.cctOD, null);
+  assert.equal(entry.readingsFromNote, true);
+});
+
+test('stored numeric readings win over the note, and other test types are untouched', () => {
+  const stored = getTestEntries([], [{ _id: 'p2', testType: 'Pachymetry Test', status: 'approved', testDate: '2026-10-07', cctOD: 540, description: 'OD: 999' }], ['Pachymetry Test'])[0];
+  assert.equal(stored.cctOD, 540);
+  assert.equal(stored.readingsFromNote, false);
+  const oct = getTestEntries([], [{ _id: 'o1', testType: 'OCT Scan', status: 'approved', testDate: '2026-10-07', description: 'OD: 300' }], ['OCT Scan'])[0];
+  assert.equal(oct.cctOD, null);
+});

@@ -5,8 +5,9 @@ import {
 } from 'recharts';
 import {
   AlertCircle, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, ExternalLink,
-  FileText, ImageIcon, ImageOff, Layers, Maximize2, Plus, RefreshCw, RotateCcw,
+  FileText, ImageIcon, ImageOff, Layers, Loader2, Maximize2, Plus, RefreshCw, RotateCcw, XCircle,
 } from 'lucide-react';
+import { useReviewTest } from '@/features/tests/hooks';
 import { cn } from '@/lib/utils';
 import { fixFileName } from '@/lib/fileName';
 import { Dialog, DialogContent } from '@/components/ui/Dialog';
@@ -204,7 +205,9 @@ function ReportCard({ entry, onOpen }: { entry: TestEntry; onOpen: (fileIndex: n
 
         <div className="mt-auto pt-1 flex items-center justify-between text-[10px] font-bold text-slate-400">
           <span>{[imageCount ? `${imageCount} image${imageCount === 1 ? '' : 's'}` : '', pdfCount ? `${pdfCount} PDF` : ''].filter(Boolean).join(' · ') || '—'}</span>
-          {first && <button type="button" onClick={() => onOpen(0)} className="inline-flex items-center gap-1 text-xs font-black text-primary hover:underline cursor-pointer dark:text-primary-300">View<ChevronRight size={13} /></button>}
+          {entry.status === 'pending_review'
+            ? <button type="button" onClick={() => onOpen(0)} className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black px-3.5 py-2 cursor-pointer shadow-sm"><ClipboardCheck size={13} />Review</button>
+            : <button type="button" onClick={() => onOpen(0)} className="inline-flex items-center gap-1 text-xs font-black text-primary hover:underline cursor-pointer dark:text-primary-300">View<ChevronRight size={13} /></button>}
         </div>
       </div>
     </article>
@@ -218,9 +221,15 @@ function Viewer({ entry, startIndex, config, onClose, onRefresh, refreshing }: {
 }) {
   const [index, setIndex] = useState(Math.min(startIndex, Math.max(entry.files.length - 1, 0)));
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [notes, setNotes] = useState('');
+  const reviewMutation = useReviewTest();
   const file = entry.files[index];
   const total = entry.files.length;
   const imgFailed = !!file && failedUrl === file.url;
+  const canReview = entry.status === 'pending_review';
+  const review = (status: 'approved' | 'rejected' | 'reupload_requested') =>
+    reviewMutation.mutate({ id: entry.id, status, doctorNotes: notes.trim() || undefined }, { onSuccess: onClose });
+  const hasReadings = !!config.numeric && (entry.cctOD !== null || entry.cctOS !== null);
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -243,7 +252,7 @@ function Viewer({ entry, startIndex, config, onClose, onRefresh, refreshing }: {
           <span className={cn('rounded-full border px-2.5 py-0.5 text-[10px] font-black', eyeTone(entry.eye))}>{eyeLabel(entry.eye)}</span>
         </div>
 
-        <div className="relative bg-slate-100 dark:bg-black/40 h-[56vh] min-h-[320px] flex items-center justify-center">
+        <div className={cn('relative bg-slate-100 dark:bg-black/40 flex items-center justify-center shrink-0', total === 0 ? 'h-40' : canReview ? 'h-[42vh] min-h-[260px]' : 'h-[56vh] min-h-[320px]')}>
           {!file ? <p className="text-sm font-bold text-slate-400">No file attached</p>
             : isImageFile(file) && !imgFailed ? <img src={file.url} alt={config.label} onError={() => setFailedUrl(file.url)} className="max-h-full max-w-full object-contain" />
               : isPdfFile(file) ? <iframe src={file.url} title="Report" className="w-full h-full bg-white" />
@@ -281,16 +290,51 @@ function Viewer({ entry, startIndex, config, onClose, onRefresh, refreshing }: {
           </div>
         )}
 
-        <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 overflow-y-auto space-y-3">
+        <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 overflow-y-auto flex-1 min-h-0 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-bold text-slate-500 truncate">{file ? `${fileTitle(file, index)}${total > 1 ? ` · ${index + 1} of ${total}` : ''}` : ''}</p>
             {file && <a href={file.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-black text-primary hover:underline dark:text-primary-300"><ExternalLink size={13} />Open in new tab</a>}
           </div>
+          {config.numeric && (
+            hasReadings ? (
+              <div className="flex gap-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 px-4 py-3 text-sm font-black">
+                <span style={{ color: OD }}>OD {entry.cctOD ?? '—'}</span>
+                <span style={{ color: OS }}>OS {entry.cctOS ?? '—'}</span>
+                <span className="text-[11px] font-bold text-slate-400 self-center">{config.numeric.unit}</span>
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 px-4 py-3 text-xs font-semibold text-slate-500">
+                No measurements were entered with this submission{total === 0 ? ' and no file was attached' : ''}. You can request a re-upload from the patient.
+              </p>
+            )
+          )}
           {entry.description && <p className="text-sm text-slate-600 dark:text-slate-300">{entry.description}</p>}
           {entry.doctorNotes && (
             <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-500/5 border border-amber-100 dark:border-amber-900/50">
               <p className="text-[9px] font-black text-amber-600 uppercase tracking-widest mb-1 flex items-center gap-1.5"><ClipboardCheck size={11} />Clinical evaluation</p>
               <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{entry.doctorNotes}</p>
+            </div>
+          )}
+
+          {canReview && (
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest" htmlFor="review-notes">Clinical assessment / التقييم الطبي</label>
+              <textarea
+                id="review-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
+                placeholder="Notes, advice or next steps for the patient (shown to the patient)…"
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 rounded-2xl text-xs font-semibold outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none"
+              />
+              <div className="flex flex-wrap gap-2.5">
+                <button type="button" onClick={() => review('approved')} disabled={reviewMutation.isPending} className="flex-1 min-w-[9rem] h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black shadow-md shadow-emerald-500/20 disabled:opacity-50 cursor-pointer">
+                  {reviewMutation.isPending ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}Approve &amp; save
+                </button>
+                <button type="button" onClick={() => review('reupload_requested')} disabled={reviewMutation.isPending} className="flex-1 min-w-[9rem] h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-black shadow-md shadow-blue-500/20 disabled:opacity-50 cursor-pointer">
+                  <RotateCcw size={15} />Request re-upload
+                </button>
+                <button type="button" onClick={() => review('rejected')} disabled={reviewMutation.isPending} className="flex-1 min-w-[9rem] h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-black shadow-md shadow-rose-500/20 disabled:opacity-50 cursor-pointer">
+                  <XCircle size={15} />Reject
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -484,6 +528,11 @@ export function PatientTestTab({ config, records, tests, onAdd, onRefresh, refre
                         <span className="text-[10px] font-bold text-slate-400 self-center">{numeric.unit}</span>
                       </div>
                       {e.doctorNotes && <p className="text-[11px] text-slate-500">{e.doctorNotes}</p>}
+                      <button type="button" onClick={() => setViewer({ id: e.id, index: 0 })}
+                        className={cn('w-full h-9 mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl text-[11px] font-black cursor-pointer',
+                          e.status === 'pending_review' ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700')}>
+                        {e.status === 'pending_review' ? <><ClipboardCheck size={13} />Review &amp; approve</> : <>View details<ChevronRight size={13} /></>}
+                      </button>
                     </div>
                   ))}
                 </div>

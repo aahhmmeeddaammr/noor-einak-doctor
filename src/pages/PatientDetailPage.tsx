@@ -1431,6 +1431,8 @@ export default function PatientDetailPage() {
               records={patient?.medicalRecords || []}
               tests={patient?.medicalTests || []}
               onAdd={() => openAddTest(config.dbValues[0])}
+              onRefresh={() => void refetch()}
+              refreshing={isFetching}
             />
           </TabsContent>
         ))}

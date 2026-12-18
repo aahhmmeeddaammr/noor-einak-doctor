@@ -7,6 +7,7 @@ import {
   Clock, CheckCircle2, XCircle, MapPin
 } from 'lucide-react';
 import { usePatients, useBulkPermissions } from '@/features/patients/hooks';
+import { useDoctorProfile } from '@/features/doctors/hooks';
 import { cn, getInitials, getAdherenceColor, getAdherenceLabel, formatDate } from '@/lib/utils';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Pagination } from '@/components/shared/Pagination';
@@ -26,10 +27,16 @@ export default function PatientsPage() {
   const { mutate: bulkUpdate, isPending: isUpdating } = useBulkPermissions();
   
   const [isBulkOpen, setIsBulkOpen] = useState(false);
-  const [permissions, setPermissions] = useState({
-    canChat: true,
-    canUploadTests: true
-  });
+  // The toggles show what is currently applied to new patients (saved by this action).
+  const { data: profileResponse } = useDoctorProfile();
+  const saved = (profileResponse as any)?.data?.patientDefaults ?? (profileResponse as any)?.patientDefaults;
+  const [edited, setEdited] = useState<{ canChat?: boolean; canUploadTests?: boolean }>({});
+  const permissions = {
+    canChat: edited.canChat ?? saved?.canChat ?? false,
+    canUploadTests: edited.canUploadTests ?? saved?.canUploadTests ?? false,
+  };
+  const setPermissions = (updater: (p: typeof permissions) => typeof permissions) =>
+    setEdited(updater(permissions));
 
   const patients = (data as any)?.data || [];
   const meta = (data as any)?.meta;

@@ -58,6 +58,8 @@ export function useBulkPermissions() {
       patientsApi.bulkPermissions(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['patients'] });
+      // The saved defaults for new patients live on the doctor profile.
+      queryClient.invalidateQueries({ queryKey: ['doctor-profile'] });
     },
   });
 }

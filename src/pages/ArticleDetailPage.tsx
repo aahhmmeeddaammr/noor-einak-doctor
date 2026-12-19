@@ -111,7 +111,7 @@ export default function ArticleDetailPage() {
           <div className="h-9 w-28 bg-slate-200 dark:bg-slate-800 rounded-xl" />
         </div>
         <div className="h-72 bg-slate-200 dark:bg-slate-800 rounded-3xl" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
           <div className="lg:col-span-8 space-y-4">
             <div className="h-10 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-xl" />
             <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
@@ -128,7 +128,7 @@ export default function ArticleDetailPage() {
 
   if (error || !article) {
     return (
-      <div className="h-full animate-fadeIn flex flex-col items-center justify-center py-24 gap-4 p-8 bg-slate-50/50 dark:bg-slate-950/50 rounded-3xl border border-slate-200 dark:border-slate-800 my-6">
+      <div className="h-full animate-fadeIn flex flex-col items-center justify-center py-24 gap-4 p-4 sm:p-6 lg:p-8 bg-slate-50/50 dark:bg-slate-950/50 rounded-3xl border border-slate-200 dark:border-slate-800 my-6">
         <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-400">
           <BookOpen className="w-8 h-8" />
         </div>
@@ -238,7 +238,7 @@ export default function ArticleDetailPage() {
       {/* Hero Header Area */}
       {hasCover ? (
         /* Layout with Cover Image */
-        <div className="space-y-6 mb-8">
+        <div className="space-y-6 mb-5 sm:mb-8">
           <div className="relative w-full h-64 sm:h-80 lg:h-96 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-md group">
             <img 
               src={article.coverImage} 
@@ -294,7 +294,7 @@ export default function ArticleDetailPage() {
         </div>
       ) : (
         /* Refined Editorial Banner without Cover Image */
-        <div className="relative w-full rounded-3xl overflow-hidden mb-8 p-7 sm:p-10 bg-gradient-to-br from-[#1b2149] via-[#26316e] to-[#3e4998] text-white shadow-lg border border-indigo-900/30">
+        <div className="relative w-full rounded-3xl overflow-hidden mb-5 sm:mb-8 p-7 sm:p-10 bg-gradient-to-br from-[#1b2149] via-[#26316e] to-[#3e4998] text-white shadow-lg border border-indigo-900/30">
           <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none" />
           <div className="absolute top-4 right-6 p-4 opacity-10 pointer-events-none hidden sm:block">
             <BookOpen className="w-36 h-36" />
@@ -342,7 +342,7 @@ export default function ArticleDetailPage() {
       )}
 
       {/* Main Grid: Content (8 Cols) & Sidebar (4 Cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
         
         {/* Main Content Column */}
         <main className="lg:col-span-8 space-y-6">
@@ -499,7 +499,7 @@ export default function ArticleDetailPage() {
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setShowDeleteConfirm(false)} />
-          <div className="bg-white dark:bg-slate-950 rounded-3xl p-8 max-w-md w-full shadow-2xl relative z-10 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-950 rounded-3xl p-4 sm:p-6 lg:p-8 max-w-md w-full shadow-2xl relative z-10 border border-slate-200 dark:border-slate-800">
             <button 
               onClick={() => setShowDeleteConfirm(false)} 
               className="absolute top-5 right-5 p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-400"

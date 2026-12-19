@@ -58,13 +58,13 @@ export default function RegisterPage() {
 
   return (
     <div className="animate-fadeIn">
-      <div className="mb-8">
+      <div className="mb-5 sm:mb-8">
         <h2 className="text-3xl font-bold text-text-primary">Create Account</h2>
         <p className="text-text-secondary mt-2">Register as a doctor on Noor Einak</p>
       </div>
 
       {/* Step Indicator */}
-      <div className="flex items-center gap-3 mb-8">
+      <div className="flex items-center gap-3 mb-5 sm:mb-8">
         <div className="flex items-center gap-2">
           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${step >= 1 ? 'bg-primary-500 text-white' : 'bg-surface text-text-muted border border-border'}`}>1</div>
           <span className="text-sm font-medium text-text-primary hidden sm:block">Account Info</span>

@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="animate-fadeIn">
-      <div className="mb-8">
+      <div className="mb-5 sm:mb-8">
         <h2 className="text-3xl font-bold text-text-primary">Forgot Password</h2>
         <p className="text-text-secondary mt-2">
           Enter your email or phone number and we'll send you a verification code

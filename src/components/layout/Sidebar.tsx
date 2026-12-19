@@ -1,9 +1,11 @@
 import {
     LayoutDashboard, Users2, Microscope, MessageSquare,
-    Newspaper, ShieldCheck , Gift, Award, History
+    Newspaper, ShieldCheck , Gift, Award, History, X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useUIStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/stores/authStore';
 import toast from 'react-hot-toast';
 import { ScrollArea } from '../ui/ScrollArea';
@@ -11,6 +13,8 @@ import { motion } from 'framer-motion';
 
 export default function Sidebar() {
     const location = useLocation();
+    const mobileNavOpen = useUIStore((s) => s.mobileNavOpen);
+    const setMobileNavOpen = useUIStore((s) => s.setMobileNavOpen);
     const user = useAuthStore((s) => s.user);
     const isVerified = user?.doctor?.verificationStatus === 'verified' || user?.role === 'admin';
 
@@ -45,8 +49,32 @@ export default function Sidebar() {
         }
     ];
 
+    // Close the drawer on navigation, and lock body scroll / Esc to close while open
+    useEffect(() => { setMobileNavOpen(false); }, [location.pathname, setMobileNavOpen]);
+    useEffect(() => {
+        if (!mobileNavOpen) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileNavOpen(false); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [mobileNavOpen, setMobileNavOpen]);
+
     return (
-        <aside className="w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen transition-all z-30 shadow-[4px_0_24px_rgba(0,0,0,0.02)] overflow-hidden">
+        <>
+        {/* Backdrop (below lg only) */}
+        <div
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
+            className={cn(
+                "fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden transition-opacity duration-300",
+                mobileNavOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+            )}
+        />
+        <aside className={cn(
+            "bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col h-dvh shadow-[4px_0_24px_rgba(0,0,0,0.02)] overflow-hidden",
+            "fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transition-transform duration-300 ease-out",
+            "lg:static lg:z-30 lg:w-64 lg:max-w-none lg:translate-x-0 lg:shrink-0",
+            mobileNavOpen ? "translate-x-0" : "-translate-x-full"
+        )}>
             {/* Header / Brand */}
             <div className="h-20 flex items-center px-6 border-b border-slate-100 dark:border-slate-800 shrink-0 relative overflow-hidden group">
                 <div className="flex items-center gap-3 relative z-10">
@@ -62,6 +90,14 @@ export default function Sidebar() {
                         </span>
                     </div>
                 </div>
+                <button
+                    type="button"
+                    onClick={() => setMobileNavOpen(false)}
+                    aria-label="Close menu"
+                    className="lg:hidden ml-auto relative z-10 h-10 w-10 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                    <X size={20} />
+                </button>
             </div>
 
             {/* Navigation */}
@@ -91,7 +127,7 @@ export default function Sidebar() {
                                                 }
                                             }}
                                             className={cn(
-                                                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group relative",
+                                                "flex items-center gap-3 px-4 py-3.5 lg:py-3 rounded-xl transition-all duration-300 group relative",
                                                 isActive
                                                     ? "text-primary dark:text-blue-400"
                                                     : "text-slate-500 hover:text-primary dark:hover:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-900",
@@ -161,5 +197,6 @@ export default function Sidebar() {
                 </nav>
             </ScrollArea>
         </aside>
+        </>
     );
 }

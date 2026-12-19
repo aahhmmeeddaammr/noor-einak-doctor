@@ -27,7 +27,7 @@ export default function PrescriptionDetailPage() {
           <div className="h-10 w-48 bg-slate-200 dark:bg-slate-800 rounded-xl" />
           <div className="h-10 w-32 bg-slate-200 dark:bg-slate-800 rounded-xl" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
           <div className="lg:col-span-8 space-y-4">
             <div className="h-44 bg-slate-200 dark:bg-slate-800 rounded-3xl" />
             <div className="h-64 bg-slate-200 dark:bg-slate-800 rounded-3xl" />
@@ -42,7 +42,7 @@ export default function PrescriptionDetailPage() {
 
   if (error || !rx) {
     return (
-      <div className="animate-fadeIn flex flex-col items-center justify-center py-24 gap-4 p-8 bg-slate-50/50 dark:bg-slate-950/50 rounded-3xl border border-slate-200 dark:border-slate-800 my-6 w-full text-center">
+      <div className="animate-fadeIn flex flex-col items-center justify-center py-24 gap-4 p-4 sm:p-6 lg:p-8 bg-slate-50/50 dark:bg-slate-950/50 rounded-3xl border border-slate-200 dark:border-slate-800 my-6 w-full text-center">
         <div className="w-16 h-16 rounded-2xl bg-rose-50 dark:bg-rose-950/30 flex items-center justify-center text-rose-500">
           <AlertCircle size={32} />
         </div>
@@ -81,7 +81,7 @@ export default function PrescriptionDetailPage() {
   };
 
   return (
-    <div className="animate-fadeIn w-full min-w-0 pb-16 px-2 sm:px-4 space-y-8">
+    <div className="animate-fadeIn w-full min-w-0 pb-16 px-2 sm:px-4 space-y-5 sm:space-y-6 lg:space-y-8">
       {/* Top Action & Breadcrumb Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div className="flex items-center gap-3">
@@ -138,7 +138,7 @@ export default function PrescriptionDetailPage() {
       </div>
 
       {/* Main Grid: Content (8 Cols) & Sidebar (4 Cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
         {/* Main Composition Column (Left - 8 Cols) */}
         <div className="lg:col-span-8 space-y-6">
           
@@ -358,7 +358,7 @@ export default function PrescriptionDetailPage() {
       {showCancelConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setShowCancelConfirm(false)} />
-          <div className="bg-white dark:bg-slate-950 rounded-3xl p-8 max-w-md w-full shadow-2xl relative z-10 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-950 rounded-3xl p-4 sm:p-6 lg:p-8 max-w-md w-full shadow-2xl relative z-10 border border-slate-200 dark:border-slate-800">
             <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center mb-5 text-rose-500">
               <Trash2 size={24} />
             </div>

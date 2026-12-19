@@ -87,7 +87,7 @@ export default function RewardsPage() {
                 </div>
             ) : (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                         {rewards.map((reward: any) => (
                             <div key={reward._id} className="overflow-hidden border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col bg-white dark:border-slate-800 dark:bg-slate-900">
                                 <div className="h-48 bg-slate-100 relative dark:bg-slate-800">
@@ -131,7 +131,7 @@ export default function RewardsPage() {
                                 variant="outline"
                                 onClick={() => rewardsQuery.fetchNextPage()}
                                 disabled={rewardsQuery.isFetchingNextPage}
-                                className="font-bold px-8 border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-400 dark:hover:bg-amber-500/10"
+                                className="font-bold px-4 sm:px-6 lg:px-8 border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-400 dark:hover:bg-amber-500/10"
                             >
                                 {rewardsQuery.isFetchingNextPage ? 'Loading...' : 'Load More Rewards'}
                             </Button>

@@ -133,12 +133,12 @@ export default function CreatePrescriptionPage() {
   const labelClass = "block text-[11px] font-bold text-slate-500 mb-2";
 
   return (
-    <div className="animate-fadeIn space-y-8">
+    <div className="animate-fadeIn space-y-5 sm:space-y-6 lg:space-y-8">
       {/* Sticky Action Bar */}
-      <div className="sticky -top-8 z-40 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 -mx-8 px-8 py-5 flex items-center justify-between transition-all">
-        <div className="flex items-center gap-6">
-          <div>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white">
+      <div className="sticky -top-3 sm:-top-5 lg:-top-8 z-30 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 py-3 sm:py-5 flex flex-wrap items-center justify-between gap-3 transition-all">
+        <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white">
               {isEditMode ? 'Edit Prescription' : 'New Prescription'}
             </h2>
             <p className="text-sm text-slate-400 font-medium mt-1">
@@ -164,7 +164,7 @@ export default function CreatePrescriptionPage() {
             </>
           )}
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto">
           <Button 
             variant="outline"
             onClick={() => {
@@ -172,14 +172,14 @@ export default function CreatePrescriptionPage() {
               else navigate(-1);
             }}
             type="button"
-            className="h-12 px-6 rounded-2xl border-slate-200 dark:border-slate-800 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="h-11 sm:h-12 px-4 sm:px-6 flex-1 sm:flex-none rounded-2xl border-slate-200 dark:border-slate-800 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Discard
           </Button>
           <Button 
             onClick={handleSubmit(onSubmit)}
             disabled={createMutation.isPending || updateMutation.isPending}
-            className="bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20 gap-2 h-12 px-8 rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] border-none"
+            className="bg-primary hover:bg-primary/90 text-white shadow-xl shadow-primary/20 gap-2 h-11 sm:h-12 flex-1 sm:flex-none px-4 sm:px-6 lg:px-8 rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] border-none"
           >
             {createMutation.isPending || updateMutation.isPending ? (
               <Loader2 size={18} className="animate-spin" />
@@ -193,11 +193,11 @@ export default function CreatePrescriptionPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 sm:space-y-6 lg:space-y-8">
         
         {/* General Information Card */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-8 shadow-sm">
-          <div className="mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-4 sm:p-6 lg:p-8 shadow-sm">
+          <div className="mb-5 sm:mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
             <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-3">
               <span className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-black text-sm">1</span>
               General Information
@@ -213,7 +213,7 @@ export default function CreatePrescriptionPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div>
                 <label className={labelClass}>Treatment title</label>
                 <input {...register('title')} placeholder="e.g. Post-op Recovery Plan" className={inputClass} />
@@ -240,10 +240,10 @@ export default function CreatePrescriptionPage() {
           </div>
 
           {fields.map((field, index) => (
-            <div key={field.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-8 shadow-sm relative group transition-all hover:border-primary/30">
+            <div key={field.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-4 sm:p-6 lg:p-8 shadow-sm relative group transition-all hover:border-primary/30">
               
               {/* Header & Remove Action */}
-              <div className="flex items-center justify-between mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-5 sm:mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
                 <h4 className="font-bold text-slate-700 dark:text-slate-300">Medication #{index + 1}</h4>
                 {fields.length > 1 && (
                   <button 
@@ -257,7 +257,7 @@ export default function CreatePrescriptionPage() {
               </div>
 
               <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                   <div>
                     <label className={labelClass}>Medication name</label>
                     <MedicationSearchInput
@@ -302,7 +302,7 @@ export default function CreatePrescriptionPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6">
                   <div>
                     <label className={labelClass}>{({ daily: 'Times per day', hourly: 'Interval (hours)', weekly: 'Times per week', monthly: 'Times per month' } as Record<string, string>)[watchedMedications[index]?.frequencyUnit || 'daily'] || 'Frequency'}</label>
                     <input {...register(`medications.${index}.frequency`, {
@@ -338,7 +338,7 @@ export default function CreatePrescriptionPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 dark:bg-slate-800/30 p-6 rounded-2xl border border-slate-100 dark:border-slate-800">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-slate-50 dark:bg-slate-800/30 p-6 rounded-2xl border border-slate-100 dark:border-slate-800">
                   <div>
                     <label className={labelClass}>Administration times</label>
                     <p className="text-xs text-slate-500 mb-3">Times of day for each dose. Review and adjust the suggested times.</p>
@@ -397,7 +397,7 @@ export default function CreatePrescriptionPage() {
           <button
             type="button"
             onClick={() => append({ name: '', type: 'eyedrop', dosage: '', frequency: 1, frequencyUnit: 'daily', scheduleTimes: ['08:00'], duration: 30, instructions: '', eyeSide: 'both' })}
-            className="w-full flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2.5rem] text-slate-400 hover:border-primary hover:text-primary hover:bg-primary/5 transition-all group dark:hover:text-primary-300"
+            className="w-full flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2.5rem] text-slate-400 hover:border-primary hover:text-primary hover:bg-primary/5 transition-all group dark:hover:text-primary-300"
           >
             <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 group-hover:bg-white dark:group-hover:bg-slate-900 rounded-full flex items-center justify-center mb-3 transition-colors shadow-sm">
               <Plus size={24} strokeWidth={2.5} />

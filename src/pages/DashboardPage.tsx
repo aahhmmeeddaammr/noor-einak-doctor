@@ -71,15 +71,15 @@ export default function DashboardPage() {
         return (
             <div className="space-y-6 animate-pulse">
                 <div className="w-full h-64 bg-slate-200 dark:bg-slate-800 rounded-[2.5rem]" />
-                <div className="max-w-5xl mx-auto -mt-20 px-8 space-y-8">
-                    <div className="flex items-end gap-6">
+                <div className="max-w-5xl mx-auto -mt-20 px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6 lg:space-y-8">
+                    <div className="flex items-end gap-4 sm:gap-6">
                         <div className="w-32 h-32 rounded-full bg-slate-200 dark:bg-slate-800 border-4 border-white" />
                         <div className="space-y-3 flex-1">
                             <div className="h-8 w-64 bg-slate-200 dark:bg-slate-800 rounded-lg" />
                             <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded-lg" />
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                         <div className="md:col-span-2 h-96 bg-slate-200 dark:bg-slate-800 rounded-[2.5rem]" />
                         <div className="h-96 bg-slate-200 dark:bg-slate-800 rounded-[2.5rem]" />
                     </div>
@@ -89,7 +89,7 @@ export default function DashboardPage() {
     }
 
     return (
-        <div className="flex gap-8 bg-slate-50/30 dark:bg-slate-950/30">
+        <div className="flex gap-4 sm:gap-6 lg:gap-8 bg-slate-50/30 dark:bg-slate-950/30">
             {/* Left Sidebar Ad */}
             <RotatingAd ads={stats?.ads || []} side="left" />
 
@@ -116,7 +116,7 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Profile Identity Section - Compact & Professional */}
-                <div className="w-full flex flex-col md:flex-row items-end gap-6 mb-10 -mt-16 relative z-40 px-6">
+                <div className="w-full flex flex-col md:flex-row items-end gap-4 sm:gap-6 mb-10 -mt-16 relative z-40 px-6">
                     {/* Professional Avatar */}
                     <div className="relative group shrink-0">
                         <Avatar className="w-36 h-36 border-[5px] bg-white border-white dark:border-slate-950 shadow-xl relative dark:bg-slate-900">
@@ -148,9 +148,9 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="w-full space-y-8">
+                <div className="w-full space-y-5 sm:space-y-6 lg:space-y-8">
                     {/* Statistics Overview - Enhanced with financial & growth data */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-6 lg:p-8 border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full -mr-24 -mt-24 blur-3xl" />
 
                                 {[
@@ -172,7 +172,7 @@ export default function DashboardPage() {
                             </div>
 
                     {/* Patient Management Pulse (Replaces Bio) */}
-                    <div className="bg-white dark:bg-slate-900 rounded-4xl p-10 border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <div className="bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-7 lg:p-10 border border-slate-100 dark:border-slate-800 shadow-sm">
                         <div className="flex items-center justify-between mb-10">
                             <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-4">
                                 <span className="w-2 h-10 bg-[#3e4998] rounded-full" />
@@ -213,7 +213,7 @@ export default function DashboardPage() {
                                                   icon={Users2}
                                                   title="No recent activity"
                                                   description="No patient activity recorded recently."
-                                                  className="p-8 border-dashed"
+                                                  className="p-4 sm:p-6 lg:p-8 border-dashed"
                                                 />
                                             )}
                                         </div>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
                             </div>
 
                     {/* Latest Knowledge Publications */}
-                    <div className="space-y-8">
+                    <div className="space-y-5 sm:space-y-6 lg:space-y-8">
                         <div className="flex items-center justify-between px-6">
                             <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-4">
                                 <BookOpen className="text-[#3e4998] dark:text-primary-300" size={28} />
@@ -233,7 +233,7 @@ export default function DashboardPage() {
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                                     {articles.length > 0 ? articles.map((article: any) => (
                                         <Link key={article._id} to={`/articles/${article.slug}`} className="group/card">
                                             <div className="bg-white dark:bg-slate-900 p-6 rounded-4xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 h-full flex flex-col">
@@ -273,14 +273,14 @@ export default function DashboardPage() {
                                 </div>
                             </div>
                     {/* Sidebar components moved to bottom grid for more space */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
                         {/* Practice Location */}
-                        <div className="bg-white dark:bg-slate-900 rounded-[3rem] p-10 border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group/card">
+                        <div className="bg-white dark:bg-slate-900 rounded-[3rem] p-4 sm:p-7 lg:p-10 border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group/card">
                             {/* Decorative Gradient Background */}
                             <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -mr-48 -mt-48 transition-transform duration-700 group-hover/card:scale-110" />
 
                                 <div className="relative z-10">
-                                    <div className="flex items-center justify-between mb-8">
+                                    <div className="flex items-center justify-between mb-5 sm:mb-8">
                                         <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-3">
                                             <div className="w-1.5 h-6 bg-[#3e4998] rounded-full" />
                                             Clinical Practice
@@ -300,8 +300,8 @@ export default function DashboardPage() {
                                                     {doctor?.clinic?.name || "Private clinical practice"}
                                                 </h4>
 
-                                                <div className="flex items-start justify-between gap-6">
-                                                    <p className="text-sm font-medium text-white/80 leading-relaxed max-w-[70%]">
+                                                <div className="flex items-start justify-between gap-4 sm:gap-6">
+                                                    <p className="text-sm font-medium text-white/80 leading-relaxed sm:max-w-[70%] min-w-0 break-words">
                                                         {doctor?.clinic?.address || "Address details not provided"}
                                                     </p>
 
@@ -342,7 +342,7 @@ export default function DashboardPage() {
                             </div>
 
                         {/* Digital Performance Hub */}
-                        <div className="bg-white dark:bg-slate-900 rounded-4xl p-10 border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group flex flex-col justify-center">
+                        <div className="bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-7 lg:p-10 border border-slate-100 dark:border-slate-800 shadow-sm relative overflow-hidden group flex flex-col justify-center">
                             <div className="absolute -right-8 -top-8 w-48 h-48 bg-[#3e4998]/5 rounded-full blur-3xl" />
                             <h3 className="text-xl font-black text-slate-900 dark:text-white mb-10 flex items-center gap-4">
                                 <Zap size={24} className="text-[#3e4998] fill-[#3e4998] dark:text-primary-300" />

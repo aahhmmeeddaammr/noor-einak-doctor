@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useConversations, useMessages, useSendMessage } from '@/features/messaging/hooks';
 import { cn, getInitials, timeAgo } from '@/lib/utils';
-import { Send, Search, Paperclip, MessageSquare, Images, Play, CheckCheck, Smile, ArrowUpRight, ExternalLink, Users2, Loader2, X, FileText, Download } from 'lucide-react';
+import { Send, Search, Paperclip, MessageSquare, Images, Play, CheckCheck, Smile, ArrowUpRight, ExternalLink, Users2, Loader2, X, FileText, Download, ArrowLeft } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { io, type Socket } from 'socket.io-client';
@@ -333,10 +333,10 @@ export default function MessagingPage() {
 
   return (
     <div className="h-full animate-fadeIn bg-slate-50/30 dark:bg-slate-950/30">
-      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] shadow-2xl shadow-slate-200/40 dark:shadow-none overflow-hidden flex h-full">
+      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl md:rounded-[2.5rem] shadow-2xl shadow-slate-200/40 dark:shadow-none overflow-hidden flex h-full min-h-[480px]">
 
         {/* Clinical Sidebar: Patient Directory */}
-        <div className="w-80 border-r border-slate-50 dark:border-slate-800 flex flex-col shrink-0 bg-slate-50/30 dark:bg-slate-950/40">
+        <div className={cn("w-full md:w-72 lg:w-80 border-r border-slate-50 dark:border-slate-800 flex-col shrink-0 bg-slate-50/30 dark:bg-slate-950/40 min-h-0", selectedId ? "hidden md:flex" : "flex")}>
           <div className="p-4">
             <div className="relative group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-pharco-orange transition-colors" />
@@ -413,11 +413,11 @@ export default function MessagingPage() {
         </div>
 
         {/* Diagnostic Canvas: Case Management */}
-        <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 relative">
+        <div className={cn("flex-1 min-w-0 flex-col bg-white dark:bg-slate-900 relative min-h-0", selectedId ? "flex" : "hidden md:flex")}>
           {!selectedId ? (
             <div className="flex-1 flex items-center justify-center bg-slate-50/20 dark:bg-slate-950/10">
-              <div className="text-center max-w-sm px-8">
-                <div className="w-20 h-20 bg-white dark:bg-slate-800 rounded-4xl flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-pharco-orange/5 border border-slate-50 dark:border-slate-700 transform rotate-6">
+              <div className="text-center max-w-sm px-4 sm:px-6 lg:px-8">
+                <div className="w-20 h-20 bg-white dark:bg-slate-800 rounded-4xl flex items-center justify-center mx-auto mb-5 sm:mb-8 shadow-2xl shadow-pharco-orange/5 border border-slate-50 dark:border-slate-700 transform rotate-6">
                   <ExternalLink className="w-8 h-8 text-pharco-orange/40 -rotate-6" strokeWidth={1.5} />
                 </div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white mb-2 uppercase tracking-widest">Case Correspondence</h3>
@@ -430,8 +430,9 @@ export default function MessagingPage() {
             </div>
           ) : (
             <>
-              <div className="px-6 py-3 border-b border-slate-50 dark:border-slate-800 flex items-center justify-between bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl z-20">
-                <div className="flex items-center gap-4">
+              <div className="px-3 sm:px-6 py-3 border-b border-slate-50 dark:border-slate-800 flex items-center justify-between gap-2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl z-20">
+                <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                  <button type="button" onClick={() => navigate('/messaging')} aria-label="Back to conversations" className="md:hidden h-10 w-10 shrink-0 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><ArrowLeft size={20} /></button>
                   <div className="relative">
                     <Avatar className="w-10 h-10 shadow-sm border-0 ring-0">
                       <AvatarImage src={selectedConv?.otherUser?.avatarUrl} />
@@ -440,8 +441,8 @@ export default function MessagingPage() {
                       </AvatarFallback>
                     </Avatar>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight truncate">
                       {selectedConv?.otherUser?.name}
                     </h3>
                     <p className="text-[10px] text-slate-400 font-bold mt-1 tracking-wider">
@@ -449,7 +450,7 @@ export default function MessagingPage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                   <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'chat' | 'media')}>
                     <TabsList className="h-9 p-1">
                       <TabsTrigger value="chat" className="px-3 py-1 text-xs gap-1.5">
@@ -666,7 +667,7 @@ export default function MessagingPage() {
                 title="Clinical Document"
               />
             ) : (
-              <div className="flex flex-col items-center gap-6 py-12">
+              <div className="flex flex-col items-center gap-4 sm:gap-6 py-12">
                 <div className="w-20 h-20 rounded-3xl bg-white/10 flex items-center justify-center text-white">
                   <FileText size={40} />
                 </div>
@@ -678,7 +679,7 @@ export default function MessagingPage() {
                   href={previewFile?.fileUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-8 py-3 bg-pharco-orange text-white rounded-2xl font-bold hover:scale-105 transition-transform"
+                  className="flex items-center gap-2 px-4 sm:px-6 lg:px-8 py-3 bg-pharco-orange text-white rounded-2xl font-bold hover:scale-105 transition-transform"
                 >
                   <Download size={18} />
                   Download Document

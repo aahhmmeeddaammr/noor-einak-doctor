@@ -444,10 +444,10 @@ interface ArticleModalProps {
 export function ArticleModal({ isOpen, onClose, title, onSubmit, register, control, errors, isSubmitting, submitLabel, isPublished }: ArticleModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="p-0 border-none max-w-[92vw] xl:max-w-[85vw] bg-white dark:bg-slate-950 rounded-4xl overflow-hidden shadow-2xl flex flex-col h-[92vh]">
+      <DialogContent className="p-0 border-none max-w-[92vw] xl:max-w-[85vw] bg-white dark:bg-slate-950 rounded-4xl overflow-hidden shadow-2xl flex flex-col h-[92dvh]">
         
         {/* Modern Header */}
-        <div className="bg-white dark:bg-slate-900 px-8 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div className="bg-white dark:bg-slate-900 px-4 sm:px-6 lg:px-8 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <div className="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-950/20 flex items-center justify-center text-orange-500 shadow-sm border border-orange-100 dark:border-orange-900/10">
                <BookOpen size={18} />
@@ -464,8 +464,8 @@ export function ArticleModal({ isOpen, onClose, title, onSubmit, register, contr
           
           <div className="flex-1 flex overflow-hidden">
             {/* Main Editor Pane (Left) */}
-            <div className="flex-1 p-8 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-950">
-              <div className="w-full min-w-0 space-y-8">
+            <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-950">
+              <div className="w-full min-w-0 space-y-5 sm:space-y-6 lg:space-y-8">
                 {/* Zen Title Input */}
                 <div className="space-y-4">
                   <textarea
@@ -522,7 +522,7 @@ export function ArticleModal({ isOpen, onClose, title, onSubmit, register, contr
             </div>
 
             {/* Settings Sidebar (Right) */}
-            <div className="w-90 bg-slate-50/50 dark:bg-slate-900/30 border-l border-slate-100 dark:border-slate-800 p-7 overflow-y-auto custom-scrollbar space-y-8 shrink-0">
+            <div className="w-90 bg-slate-50/50 dark:bg-slate-900/30 border-l border-slate-100 dark:border-slate-800 p-7 overflow-y-auto custom-scrollbar space-y-5 sm:space-y-6 lg:space-y-8 shrink-0">
               
               {/* Meta Group 1: Configuration */}
               <div className="space-y-6">
@@ -601,7 +601,7 @@ export function ArticleModal({ isOpen, onClose, title, onSubmit, register, contr
           </div>
 
           {/* Action Bar (Sticky Footer inside Form) */}
-          <div className="bg-white dark:bg-slate-950 px-8 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 shrink-0 z-20">
+          <div className="bg-white dark:bg-slate-950 px-4 sm:px-6 lg:px-8 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 shrink-0 z-20">
             <button
               type="button"
               onClick={onClose}

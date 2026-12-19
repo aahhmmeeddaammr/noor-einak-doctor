@@ -55,14 +55,14 @@ export default function PatientsPage() {
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-5 sm:space-y-6 lg:space-y-8 animate-fadeIn">
       {/* Table Search & Global Actions */}
       {/* Header Search & Global Actions */}
       <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] shadow-sm overflow-hidden">
         <div className="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
           
           {/* Search Box (Left) */}
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full md:w-80 min-w-0">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
@@ -129,7 +129,7 @@ export default function PatientsPage() {
                 <Button 
                   onClick={handleBulkUpdate} 
                   isLoading={isUpdating}
-                  className="bg-[#3e4998] hover:bg-primary-700 text-white rounded-xl h-12 px-8 font-black"
+                  className="bg-[#3e4998] hover:bg-primary-700 text-white rounded-xl h-12 px-4 sm:px-6 lg:px-8 font-black"
                 >
                   Apply to all patients
                 </Button>
@@ -141,7 +141,7 @@ export default function PatientsPage() {
 
       {/* Patient Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] p-6 animate-pulse h-64" />
           ))}
@@ -154,14 +154,14 @@ export default function PatientsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {patients.map((patient: any) => {
               const adherence = patient.adherenceRate;
               return (
                 <Link
                   key={patient.id || patient._id}
                   to={`/patients/${patient.id || patient._id}`}
-                  className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 group relative overflow-hidden flex flex-col"
+                  className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-4 sm:p-6 lg:p-8 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 group relative overflow-hidden flex flex-col"
                 >
                   {/* Background Accents */}
                   <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-3xl group-hover:bg-primary/10 transition-colors" />
@@ -241,7 +241,7 @@ export default function PatientsPage() {
                   </div>
 
                   {/* Contact Details */}
-                  <div className="space-y-2 mb-8 relative z-10">
+                  <div className="space-y-2 mb-5 sm:mb-8 relative z-10">
                     <div className="flex items-center gap-2.5 p-2 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100/50 dark:border-slate-700/50 group/contact">
                       <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 flex items-center justify-center text-primary-500 shadow-sm transition-transform group-hover/contact:scale-110 shrink-0 dark:text-primary-300">
                         <Mail size={12} />

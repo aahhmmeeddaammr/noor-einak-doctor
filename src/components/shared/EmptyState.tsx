@@ -22,7 +22,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   className 
 }) => {
   return (
-    <div className={`flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-4xl shadow-sm ${className}`}>
+    <div className={`flex flex-col items-center justify-center p-6 sm:p-8 lg:p-12 text-center bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-4xl shadow-sm ${className}`}>
       <div className="relative mb-6">
         <div className="absolute inset-0 bg-primary/10 rounded-full blur-2xl transform scale-150 animate-pulse" />
         <div className="relative h-24 w-24 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
@@ -42,7 +42,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {action && (
         <Button
           onClick={action.onClick}
-          className="mt-8 bg-primary text-white hover:bg-primary/90 px-8 py-6 rounded-2xl font-black shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+          className="mt-8 bg-primary text-white hover:bg-primary/90 px-4 sm:px-6 lg:px-8 py-6 rounded-2xl font-black shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
         >
           {action.icon && <action.icon size={18} />}
           {action.label}

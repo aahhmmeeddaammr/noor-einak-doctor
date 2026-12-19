@@ -33,7 +33,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="animate-fadeIn">
-      <div className="mb-8">
+      <div className="mb-5 sm:mb-8">
         <h2 className="text-3xl font-bold text-text-primary">Reset Password</h2>
         <p className="text-text-secondary mt-2">Create a new secure password for your account</p>
       </div>

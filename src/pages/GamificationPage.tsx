@@ -43,7 +43,7 @@ export default function GamificationPage() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 <div className="border-none shadow-md bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-xl">
                     <div className="p-6">
                         <div className="flex justify-between items-start">

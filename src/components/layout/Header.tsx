@@ -1,4 +1,4 @@
-import { Bell, Moon, Sun, LogOut, User2 } from 'lucide-react';
+import { Bell, Moon, Sun, LogOut, User2, Menu } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 import { Button } from '../ui/Button';
@@ -16,7 +16,7 @@ import { useLogout } from '@/features/auth/hooks';
 
 export default function Header() {
     const user = useAuthStore((s) => s.user);
-    const { theme, toggleTheme } = useUIStore();
+    const { theme, toggleTheme, setMobileNavOpen } = useUIStore();
     const navigate = useNavigate();
     const location = useLocation();
     const logoutMutation = useLogout();
@@ -44,27 +44,36 @@ export default function Header() {
     };
 
     return (
-        <header className="h-20 bg-white/70 backdrop-blur-md border-b border-slate-200/50 flex items-center justify-between px-8 z-50 w-full transition-all duration-500 shadow-sm dark:bg-slate-950/70 dark:border-slate-800/50">
+        <header className="h-16 lg:h-20 shrink-0 bg-white/70 backdrop-blur-md border-b border-slate-200/50 flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 z-20 w-full transition-all duration-500 shadow-sm dark:bg-slate-950/70 dark:border-slate-800/50">
             {/* Page Title (Dynamic) */}
-            <div className="flex items-center gap-4">
-                <div className="hidden lg:flex items-center gap-3">
-                    <div className="w-1.5 h-6 bg-primary rounded-full" />
-                    <h2 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setMobileNavOpen(true)}
+                    aria-label="Open menu"
+                    className="lg:hidden h-11 w-11 shrink-0 rounded-xl text-slate-600 dark:text-slate-300"
+                >
+                    <Menu size={22} />
+                </Button>
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="hidden sm:block w-1.5 h-6 bg-primary rounded-full shrink-0" />
+                    <h2 className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 dark:text-white tracking-tight truncate">
                         {getPageTitle()}
                     </h2>
                 </div>
             </div>
 
             {/* Tactical Actions */}
-            <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5 p-1.5 bg-slate-100/50 dark:bg-white/5 rounded-2xl border border-slate-200/50 dark:border-white/5">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <div className="flex items-center gap-0.5 sm:gap-1.5 p-1 sm:p-1.5 bg-slate-100/50 dark:bg-white/5 rounded-2xl border border-slate-200/50 dark:border-white/5">
                     <Button
                         variant="ghost"
                         size="icon"
                         onClick={toggleTheme}
                         aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                         aria-pressed={theme === 'dark'}
-                        className="rounded-xl h-10 w-10 text-slate-500 hover:text-[#3e4998] hover:bg-white dark:hover:bg-slate-800 transition-all shadow-none dark:text-slate-400 dark:hover:text-primary-300"
+                        className="rounded-xl h-10 w-10 sm:h-10 sm:w-10 text-slate-500 hover:text-[#3e4998] hover:bg-white dark:hover:bg-slate-800 transition-all shadow-none dark:text-slate-400 dark:hover:text-primary-300"
                     >
                         {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
                     </Button>
@@ -80,20 +89,20 @@ export default function Header() {
                     </Button>
                 </div>
 
-                <div className="h-8 w-px bg-slate-200 dark:bg-slate-800/50 mx-2 hidden sm:block"></div>
+                <div className="h-8 w-px bg-slate-200 dark:bg-slate-800/50 mx-1 hidden sm:block"></div>
 
                 {/* Profile Dropdown */}
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="relative h-12 rounded-2xl flex items-center gap-2 px-3 hover:bg-slate-100 dark:hover:bg-white/5 group transition-all cursor-pointer">
+                        <Button variant="ghost" className="relative h-12 rounded-2xl flex items-center gap-2 px-1.5 sm:px-3 hover:bg-slate-100 dark:hover:bg-white/5 group transition-all cursor-pointer">
                             <Avatar className="h-10 w-10 border-2 border-slate-200 dark:border-slate-700 group-hover:border-primary transition-colors duration-300 shadow-sm">
                                 <AvatarImage src={user?.avatarUrl} />
                                 <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold dark:text-primary-300">
                                     {user?.name?.[0] || 'D'}
                                 </AvatarFallback>
                             </Avatar>
-                            <div className="flex flex-col items-start lg:flex">
-                                Dr. {user?.name}
+                            <div className="hidden md:flex flex-col items-start max-w-[10rem] truncate">
+                                <span className="truncate max-w-full">Dr. {user?.name}</span>
                                 <span className="text-[11px] text-pharco-orange font-bold">
                                     {user?.doctor?.specialization || 'Ophthalmologist'}
                                 </span>

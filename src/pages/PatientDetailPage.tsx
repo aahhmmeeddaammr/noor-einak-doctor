@@ -331,7 +331,7 @@ export default function PatientDetailPage() {
 
   if (!patient) {
     return (
-      <div className="rounded-3xl border border-rose-200 bg-white dark:bg-slate-900 p-8 text-center space-y-4 dark:border-rose-500/30">
+      <div className="rounded-3xl border border-rose-200 bg-white dark:bg-slate-900 p-4 sm:p-6 lg:p-8 text-center space-y-4 dark:border-rose-500/30">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">Patient data could not be loaded</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">Please check your connection and try again. If this continues, confirm that this patient is assigned to your account.</p>
         <Button onClick={() => void refetch()} disabled={isFetching}>{isFetching ? 'Retrying...' : 'Retry'}</Button>
@@ -346,7 +346,7 @@ export default function PatientDetailPage() {
         {/* Subtle Background Glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-20 -mt-20 group-hover:bg-primary/10 transition-colors duration-1000" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+        <div className="relative z-10 flex flex-col md:flex-row items-center gap-4 sm:gap-6 lg:gap-8">
           {/* Avatar Section */}
           <div className="shrink-0">
             <div className="w-24 h-24 rounded-3xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-primary-600 font-bold text-3xl shadow-inner border border-slate-100 dark:border-slate-700 transition-transform duration-500 group-hover:rotate-3 dark:text-primary-400">
@@ -460,11 +460,11 @@ export default function PatientDetailPage() {
             <StatCard icon={Zap} label="Overall Adherence" value={typeof patient?.adherenceRate === 'number' ? `${patient.adherenceEstimated ? '≈' : ''}${Math.round(patient.adherenceRate * 100)}%` : 'N/A'} color="text-rose-600 bg-rose-100/60 dark:text-rose-400 dark:bg-rose-500/20" />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
             {/* Left Column: Documentation Workspace (2/3) */}
             <div className="lg:col-span-8 flex flex-col">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-8 shadow-sm flex-1 flex flex-col">
-                <div className="flex items-center gap-3 mb-8">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-4 sm:p-6 lg:p-8 shadow-sm flex-1 flex flex-col">
+                <div className="flex items-center gap-3 mb-5 sm:mb-8">
                   <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary dark:text-primary-300">
                     <FileText size={20} />
                   </div>
@@ -555,7 +555,7 @@ export default function PatientDetailPage() {
             {/* Right Column: Context & Controls (1/3) */}
             <div className="lg:col-span-4 space-y-6">
               {/* Identity Baseline */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-8 shadow-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-4 sm:p-6 lg:p-8 shadow-sm">
                 <h3 className="font-black text-slate-900 dark:text-white mb-6 text-xs">Patient Context</h3>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 shadow-inner border border-slate-100 dark:border-slate-800">
@@ -570,7 +570,7 @@ export default function PatientDetailPage() {
               </div>
 
               {/* System Permissions */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-8 shadow-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-4 sm:p-6 lg:p-8 shadow-sm">
                 <h3 className="font-black text-slate-900 dark:text-white text-sm">Patient app permissions</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Choose what this patient can do in their app.</p>
                 <div className="space-y-4">
@@ -595,8 +595,8 @@ export default function PatientDetailPage() {
         </TabsContent>
 
         <TabsContent value="Prescriptions">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-8 shadow-sm">
-            <div className="flex items-center justify-between mb-8">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-4 sm:p-6 lg:p-8 shadow-sm">
+            <div className="flex items-center justify-between mb-5 sm:mb-8">
               <h3 className="font-black text-slate-900 dark:text-white uppercase tracking-widest text-[10px]">Prescription History</h3>
               <span className="px-3 py-1 bg-indigo-50 dark:bg-indigo-950 text-[10px] font-black text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900 rounded-lg">
                 {patient?.prescriptions?.length || 0} TOTAL CASES
@@ -983,7 +983,7 @@ export default function PatientDetailPage() {
               </div>
 
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 sm:mb-8">
                   <div>
                     <h3 className="text-lg font-bold text-slate-900 dark:text-white">Previous test records</h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -1242,9 +1242,9 @@ export default function PatientDetailPage() {
               </div>
 
               {/* Main Graph Area */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-8 shadow-sm">
-                  <div className="flex items-center justify-between mb-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+                <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-4 sm:p-6 lg:p-8 shadow-sm">
+                  <div className="flex items-center justify-between mb-5 sm:mb-8">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary dark:text-primary-300">
                         <TrendingUp size={16} />
@@ -1299,7 +1299,7 @@ export default function PatientDetailPage() {
                                     <p className="text-[10px] font-black text-slate-400 mb-1">{payload[0].payload.fullDate}</p>
                                     {payload[0].payload.isPending && <p className="text-[10px] font-black text-amber-600 dark:text-amber-400">Pending Review</p>}
                                     {payload.filter((p: any) => p.value !== null && p.value !== undefined).map((p: any) => (
-                                      <div key={p.dataKey} className="flex items-center justify-between gap-6">
+                                      <div key={p.dataKey} className="flex items-center justify-between gap-4 sm:gap-6">
                                         <div className="flex items-center gap-2">
                                           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
                                           <span className="text-xs font-black text-slate-600 dark:text-slate-300 uppercase">{p.dataKey === 'od' ? 'OD Right' : 'OS Left'}</span>
@@ -1361,8 +1361,8 @@ export default function PatientDetailPage() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-8 shadow-sm flex flex-col">
-                   <div className="flex items-center gap-3 mb-8">
+                <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-4 sm:p-6 lg:p-8 shadow-sm flex flex-col">
+                   <div className="flex items-center gap-3 mb-5 sm:mb-8">
                       <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center dark:text-amber-400">
                         <TableIcon size={16} />
                       </div>
@@ -1438,8 +1438,8 @@ export default function PatientDetailPage() {
         ))}
 
         <TabsContent value="Medication Reminders">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-8 shadow-sm">
-            <div className="flex items-center justify-between mb-8">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-4xl p-4 sm:p-6 lg:p-8 shadow-sm">
+            <div className="flex items-center justify-between mb-5 sm:mb-8">
               <h3 className="font-black text-slate-900 dark:text-white uppercase tracking-widest text-[10px]">Medication Schedules</h3>
               {typeof patient?.adherenceRate === 'number' && (
                 <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
@@ -1512,7 +1512,7 @@ export default function PatientDetailPage() {
                     <Button
                       onClick={() => setReminderPage((prev: number) => prev + 1)}
                       disabled={isLoadingReminders}
-                      className="bg-primary-500 hover:bg-primary-400 text-white h-10 px-8 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all gap-2 shadow-lg shadow-primary-500/20 active:scale-95 cursor-pointer"
+                      className="bg-primary-500 hover:bg-primary-400 text-white h-10 px-4 sm:px-6 lg:px-8 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all gap-2 shadow-lg shadow-primary-500/20 active:scale-95 cursor-pointer"
                     >
                       {isLoadingReminders ? 'Loading...' : 'Load Older Reminders'}
                       {!isLoadingReminders && <ChevronRight size={14} />}
@@ -1655,7 +1655,7 @@ export default function PatientDetailPage() {
                 </Button>
                 <Button
                   onClick={() => setSelectedRx(null)}
-                  className="bg-primary hover:bg-primary/90 text-white rounded-xl px-8 font-bold text-sm h-11 shadow-lg shadow-primary/10 transition-all hover:scale-[1.02]"
+                  className="bg-primary hover:bg-primary/90 text-white rounded-xl px-4 sm:px-6 lg:px-8 font-bold text-sm h-11 shadow-lg shadow-primary/10 transition-all hover:scale-[1.02]"
                 >
                   Close Review
                 </Button>

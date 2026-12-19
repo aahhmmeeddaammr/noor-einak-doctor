@@ -23,7 +23,7 @@ export default function AuthLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground font-sans selection:bg-indigo-500/30">
+    <div className="flex min-h-dvh bg-background text-foreground font-sans selection:bg-indigo-500/30">
       {/* Visual Brand Column */}
       <div className="hidden lg:flex flex-[1.2] relative overflow-hidden p-16 flex-col justify-between">
         {/* Dynamic Background */}
@@ -84,7 +84,7 @@ export default function AuthLayout() {
       </button>
 
       {/* Form Column */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white dark:bg-[#020617] relative z-10 transition-colors duration-300">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-white dark:bg-[#020617] relative z-10 transition-colors duration-300">
         <div className="w-full max-w-[420px]">
           {/* Mobile logo */}
           <div className="flex items-center gap-3 mb-8 lg:hidden">

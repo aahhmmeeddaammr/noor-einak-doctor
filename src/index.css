@@ -436,3 +436,29 @@
 .recharts-tooltip-label { color: var(--foreground); }
 ::-webkit-scrollbar-thumb { background: var(--border); }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+
+/* ===== Responsive hardening (phones / tablets / small laptops) ===== */
+html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+img, video, canvas, svg { max-width: 100%; }
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+/* Prevent iOS Safari from zooming into focused inputs */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea { font-size: 16px !important; }
+}
+
+/* Comfortable touch targets on touch devices */
+@media (pointer: coarse) {
+  button, [role="button"], a[class*="rounded"], [role="tab"] { min-height: 40px; }
+  .custom-scrollbar { -webkit-overflow-scrolling: touch; }
+}
+
+/* Wide content (tables, rich text, code) scrolls inside its box instead of the page */
+.ql-editor, .prose { overflow-wrap: anywhere; }
+.ql-toolbar { display: flex; flex-wrap: wrap; }
+.recharts-wrapper { max-width: 100%; }
+
+/* Toasts must never overflow on narrow screens */
+@media (max-width: 480px) { [data-rht-toaster] > div { max-width: calc(100vw - 1.5rem); } }

@@ -477,8 +477,8 @@ export function PatientTestTab({ config, records, tests, onAdd, onRefresh, refre
           {entries.length === 0 ? (
             <EmptyState icon={config.icon} title="Nothing matches these filters" description="Try a wider period or clear a filter." action={{ label: 'Reset filters', onClick: reset, icon: RotateCcw }} />
           ) : numeric ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] p-8 shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+              <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] p-4 sm:p-6 lg:p-8 shadow-sm">
                 <div className="flex items-center justify-between mb-6">
                   <h4 className="font-black text-slate-900 dark:text-white text-xs uppercase tracking-widest">{numeric.label} Timeline</h4>
                   <div className="flex items-center gap-4 text-[10px] font-black">
@@ -516,7 +516,7 @@ export function PatientTestTab({ config, records, tests, onAdd, onRefresh, refre
               </div>
             </div>
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-5 sm:space-y-6 lg:space-y-8">
               {groups.map(([month, items]) => (
                 <section key={month} className="space-y-4">
                   <div className="flex items-center gap-3">

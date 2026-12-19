@@ -71,7 +71,7 @@ export default function LoginPage() {
                 {...register('password')}
                 type={showPassword ? 'text' : 'password'}
                 placeholder="••••••••"
-                className="h-14 pl-12 pr-12 bg-slate-50/50 dark:bg-white/5 border-slate-200 dark:border-white/10 rounded-2xl text-base font-bold focus:ring-4 focus:ring-[#3e4998]/10 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-400"
+                className="h-12 sm:h-14 pl-12 pr-12 bg-slate-50/50 dark:bg-white/5 border-slate-200 dark:border-white/10 rounded-2xl text-base font-bold focus:ring-4 focus:ring-[#3e4998]/10 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-400"
               />
               <button
                 type="button"
@@ -112,7 +112,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <div className="pt-8 border-t border-slate-100 dark:border-white/5 text-center px-8">
+      <div className="pt-8 border-t border-slate-100 dark:border-white/5 text-center px-4 sm:px-6 lg:px-8">
         <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
           Don't have an account?{' '}
           <Link to="/register" className="text-[#3e4998] dark:text-blue-400 font-black">

@@ -92,10 +92,10 @@ export default function NotificationsPage() {
   const hasGroupedItems = Object.values(grouped).some(arr => arr.length > 0);
 
   return (
-    <div className="min-h-[calc(100vh-10rem)] space-y-8 animate-fadeIn w-full pb-20">
+    <div className="min-h-[calc(100vh-10rem)] space-y-5 sm:space-y-6 lg:space-y-8 animate-fadeIn w-full pb-20">
       
       {/* Header & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
         <div>
           <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold tracking-wide text-xs uppercase mb-1">
             <Bell size={14} className="animate-pulse" />
@@ -162,7 +162,7 @@ export default function NotificationsPage() {
             ))}
           </div>
         ) : !hasGroupedItems ? (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-[2.5rem] p-12 shadow-sm flex justify-center items-center">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-[2.5rem] p-6 sm:p-8 lg:p-12 shadow-sm flex justify-center items-center">
             <EmptyState
               icon={Bell}
               title={filter === 'unread' ? "Zero pending alerts" : "Notification stream empty"}

@@ -188,9 +188,9 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 animate-pulse p-8">
+      <div className="space-y-6 animate-pulse p-4 sm:p-6 lg:p-8">
         <div className="w-full h-80 bg-slate-200 dark:bg-slate-800 rounded-[2.5rem]" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 w-full min-w-0">
             <div className="lg:col-span-2 h-150 bg-slate-200 dark:bg-slate-800 rounded-[2.5rem]" />
             <div className="h-100 bg-slate-200 dark:bg-slate-800 rounded-[2.5rem]" />
         </div>
@@ -223,7 +223,7 @@ export default function ProfilePage() {
                    </div>
 
                    {/* Avatar persona container */}
-                   <div className="w-full min-w-0 px-6 md:px-12 -mt-16 relative z-40 flex flex-col md:flex-row items-center md:items-end gap-6">
+                   <div className="w-full min-w-0 px-6 md:px-12 -mt-16 relative z-40 flex flex-col md:flex-row items-center md:items-end gap-4 sm:gap-6">
                       <div className="relative">
                           <Avatar className="w-40 h-40 border-[6px] bg-white border-white dark:border-slate-950 shadow-2xl dark:bg-slate-900">
                               <AvatarImage src={avatarUrl} className="object-cover" />
@@ -258,11 +258,11 @@ export default function ProfilePage() {
               </div>
 
               {/* Content Body Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
                   {/* Main Information (8/12) */}
                   <div className="lg:col-span-8 space-y-6">
                       {/* Bio Section */}
-                      <section className="bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                      <section className="bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-6 lg:p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
                           <h3 className="text-base font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
                              <FileText size={20} className="text-primary dark:text-primary-300" />
                              About your practice
@@ -283,12 +283,12 @@ export default function ProfilePage() {
                       </section>
 
                       {/* Clinic Details Section */}
-                      <section className="bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-8 flex items-center gap-2">
+                      <section className="bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-6 lg:p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                          <h3 className="text-base font-bold text-slate-900 dark:text-white mb-5 sm:mb-8 flex items-center gap-2">
                              <Building2 size={20} className="text-primary dark:text-primary-300" />
                              Clinic and contact info
                           </h3>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
                                <div className="space-y-2">
                                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block px-1">
                                        Clinic name <span className="text-rose-500 font-bold">*</span>
@@ -368,12 +368,12 @@ export default function ProfilePage() {
                      </section>
 
                     {/* Security Section (Change Password) */}
-                    <section className="bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-8 flex items-center gap-2">
+                    <section className="bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-6 lg:p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-5 sm:mb-8 flex items-center gap-2">
                            <Lock size={20} className="text-primary dark:text-primary-300" />
                            Security settings
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                             <div className="md:col-span-2 space-y-2">
                                 <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block px-1">Current password</label>
                                 <div className="relative">
@@ -421,7 +421,7 @@ export default function ProfilePage() {
                                     type="button"
                                     onClick={handlePassSubmit(onPasswordSubmit)}
                                     disabled={changePasswordMutation.isPending}
-                                    className="bg-[#3e4998] text-white rounded-xl h-12 px-8 font-bold text-xs shadow-lg shadow-[#3e4998]/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 flex items-center gap-2"
+                                    className="bg-[#3e4998] text-white rounded-xl h-12 px-4 sm:px-6 lg:px-8 font-bold text-xs shadow-lg shadow-[#3e4998]/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 flex items-center gap-2"
                                 >
                                     {changePasswordMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}
                                     <span>Update password</span>
@@ -434,7 +434,7 @@ export default function ProfilePage() {
                   {/* Sidebar (4/12) */}
                   <div className="lg:col-span-4 space-y-6">
                       {/* Expertise Card */}
-                      <div className="bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                      <div className="bg-white dark:bg-slate-900 rounded-4xl p-4 sm:p-6 lg:p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
                           <h3 className="text-base font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
                              <UserIcon size={20} className="text-primary dark:text-primary-300" />
                              Personal Information
@@ -474,7 +474,7 @@ export default function ProfilePage() {
                       </div>
 
                       {/* Status Card - Highlighted Pharco Style */}
-                      <div className="bg-[#3e4998]/3 dark:bg-[#3e4998]/8 rounded-4xl p-8 border border-[#3e4998]/10 shadow-sm relative overflow-hidden group">
+                      <div className="bg-[#3e4998]/3 dark:bg-[#3e4998]/8 rounded-4xl p-4 sm:p-6 lg:p-8 border border-[#3e4998]/10 shadow-sm relative overflow-hidden group">
                         <div className="absolute -right-8 -bottom-8 opacity-[0.03] dark:opacity-[0.07] group-hover:rotate-12 transition-transform duration-700 pointer-events-none">
                             <Shield size={160} className="text-[#3e4998] dark:text-primary-300" />
                         </div>

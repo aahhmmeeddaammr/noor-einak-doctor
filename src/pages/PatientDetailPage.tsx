@@ -436,13 +436,14 @@ export default function PatientDetailPage() {
 
       {/* Tabs System */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <div ref={tabsRef} className="flex items-center justify-between scroll-mt-6">
-          <TabsList className="bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-[1.25rem] overflow-x-auto overflow-y-hidden max-w-full custom-scrollbar flex flex-nowrap">
+        <div ref={tabsRef} className="flex items-center justify-between scroll-mt-6 min-w-0">
+          <TabsList className="bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-[1.25rem] w-full h-auto max-w-full justify-start gap-1 flex flex-nowrap overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible">
             {tabs.map((tab) => (
               <TabsTrigger
                 key={tab.label}
                 value={tab.label}
-                className="flex items-center gap-2 rounded-xl px-6 py-2.5 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-lg shadow-primary/5 cursor-pointer font-bold transition-all data-[state=active]:text-primary dark:data-[state=active]:text-blue-400 shrink-0"
+                onFocus={(e) => e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })}
+                className="flex items-center gap-2 rounded-xl px-3 lg:px-4 py-2.5 text-[13px] data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-lg shadow-primary/5 cursor-pointer font-bold transition-all data-[state=active]:text-primary dark:data-[state=active]:text-blue-400 shrink-0"
               >
                 <tab.icon size={16} />
                 {tab.label}

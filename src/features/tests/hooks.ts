@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { testsApi } from './api';
 import toast from 'react-hot-toast';
 
@@ -6,6 +6,16 @@ export function useTests(params?: Record<string, unknown>) {
   return useQuery({
     queryKey: ['tests', params],
     queryFn: () => testsApi.getAll(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Counts per status and per test type, for tab badges and filter chips. */
+export function useTestStats(params?: Record<string, unknown>) {
+  return useQuery({
+    queryKey: ['tests', 'stats', params],
+    queryFn: () => testsApi.stats(params),
+    placeholderData: keepPreviousData,
   });
 }
 

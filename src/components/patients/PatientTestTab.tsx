@@ -9,12 +9,13 @@ import {
 } from 'lucide-react';
 import { useReviewTest } from '@/features/tests/hooks';
 import { cn } from '@/lib/utils';
-import { fixFileName } from '@/lib/fileName';
+import { Preview } from '@/components/tests/FilePreview';
+import { eyeLabel, eyeTone, fileTitle, relativeDay } from '@/lib/testUi';
 import { Dialog, DialogContent } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/shared/EmptyState';
 import {
   STATUS_META, filterEntries, getTestEntries, isImageFile, isPdfFile,
-  type EyeFilter, type PeriodFilter, type StatusFilter, type TestEntry, type TestFile, type TestTabConfig,
+  type EyeFilter, type PeriodFilter, type StatusFilter, type TestEntry, type TestTabConfig,
 } from '@/lib/testEntries';
 
 const OD = '#3b82f6';
@@ -29,27 +30,7 @@ const STATUSES: { id: StatusFilter; label: string }[] = [
 
 // ─── helpers ──────────────────────────────────────────────────────────
 
-function relativeDay(date: string): string {
-  const days = dayjs().startOf('day').diff(dayjs(date), 'day');
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 14) return `${days} days ago`;
-  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
-  if (days < 730) return `${Math.round(days / 30)} months ago`;
-  return `${Math.round(days / 365)} years ago`;
-}
-
-const eyeLabel = (eye: TestEntry['eye']) => (eye === 'Right' ? 'OD · Right' : eye === 'Left' ? 'OS · Left' : eye === 'Both' ? 'Both eyes' : 'Eye n/a');
-const eyeTone = (eye: TestEntry['eye']) => (eye === 'Right' ? 'bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/20'
-  : eye === 'Left' ? 'bg-purple-50 text-purple-700 border-purple-100 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/20'
-    : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700');
-
 const needsAttention = (e: TestEntry) => e.status === 'pending_review' || e.status === 'reupload_requested';
-
-function fileTitle(file: TestFile, index: number): string {
-  if (file.name) return fixFileName(file.name);
-  return isPdfFile(file) ? `Report ${index + 1}.pdf` : `Image ${index + 1}`;
-}
 
 // ─── small building blocks ────────────────────────────────────────────
 
@@ -97,34 +78,6 @@ function StatTile({ icon: Icon, label, value, sub, tone }: { icon: typeof FileTe
         <p className="mt-0.5 text-xl font-black text-slate-900 dark:text-white leading-tight truncate">{value}</p>
         {sub && <p className="text-[11px] font-semibold text-slate-400 truncate">{sub}</p>}
       </div>
-    </div>
-  );
-}
-
-/** Image / PDF / document preview that never shows the browser's broken-image icon. */
-function Preview({ file, className, imgClassName, size = 'md' }: { file: TestFile; className?: string; imgClassName?: string; size?: 'sm' | 'md' }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const failed = failedUrl === file.url;
-  const icon = size === 'sm' ? 18 : 34;
-
-  if (isImageFile(file) && !failed) {
-    return (
-      <div className={cn('bg-slate-100 dark:bg-slate-800 overflow-hidden', className)}>
-        <img src={file.url} alt="" loading="lazy" onError={() => setFailedUrl(file.url)} className={cn('w-full h-full object-cover', imgClassName)} />
-      </div>
-    );
-  }
-  const pdf = isPdfFile(file);
-  const broken = isImageFile(file) && failed;
-  return (
-    <div className={cn('flex flex-col items-center justify-center gap-1.5 text-center px-2', pdf ? 'bg-rose-50/70 dark:bg-rose-500/5 text-rose-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400', className)}>
-      {broken ? <ImageOff size={icon} /> : <FileText size={icon} />}
-      {size === 'md' && (
-        <span className="text-[11px] font-black leading-tight">
-          {broken ? 'Preview unavailable' : pdf ? 'PDF report' : 'Document'}
-          {broken && <span className="block text-[10px] font-semibold opacity-80">Open it to view the file</span>}
-        </span>
-      )}
     </div>
   );
 }

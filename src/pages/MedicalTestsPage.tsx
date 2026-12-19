@@ -1,470 +1,266 @@
-import { useState } from 'react';
-import { useTests, useReviewTest } from '@/features/tests/hooks';
-import { cn, formatDate, formatDateTime, getStatusColor } from '@/lib/utils';
-import { X, File as FileIcon, CheckCircle2, XCircle, RotateCcw, Loader2, Eye, ClipboardCheck, ChevronRight, Clock, ExternalLink } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import dayjs from 'dayjs';
+import {
+  AlertTriangle, CheckCircle2, ChevronRight, ClipboardCheck, Clock, FileText, Layers, RotateCcw, Search, X, XCircle,
+} from 'lucide-react';
+import { useTests, useTestStats } from '@/features/tests/hooks';
+import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Pagination } from '@/components/shared/Pagination';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/Tabs';
-import { Dialog, DialogContent } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { Preview } from '@/components/tests/FilePreview';
+import { PatientAvatar, StatusBadge, TestReviewDialog } from '@/components/tests/TestReviewDialog';
+import { cctTone, isCctOutOfRange, patientOf, readingsOf, type ApiTest } from '@/lib/testData';
+import { filesOf } from '@/lib/testEntries';
+import { eyeLabel, eyeTone, iopTone, relativeDay } from '@/lib/testUi';
 
-const getIOPStatus = (val: number | undefined | null) => {
-  if (val === undefined || val === null) return null;
-  if (val < 10) return { label: 'Low (Hypotony)', color: 'text-amber-500 bg-amber-500/10 border-amber-500/20', status: 'warning' };
-  if (val <= 21) return { label: 'Normal (Safe)', color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20', status: 'success' };
-  return { label: 'High (Risk)', color: 'text-rose-500 bg-rose-500/10 border-rose-500/20', status: 'danger' };
-};
+type Status = 'pending_review' | 'approved' | 'reupload_requested' | 'rejected';
+type EyeFilter = '' | 'Right' | 'Left' | 'Both';
+
+const STATUS_TABS: { value: Status; label: string; icon: typeof Clock; tone: string }[] = [
+  { value: 'pending_review', label: 'Pending review', icon: Clock, tone: 'text-amber-500' },
+  { value: 'approved', label: 'Approved', icon: CheckCircle2, tone: 'text-emerald-500' },
+  { value: 'reupload_requested', label: 'Re-upload', icon: RotateCcw, tone: 'text-blue-500' },
+  { value: 'rejected', label: 'Rejected', icon: XCircle, tone: 'text-rose-500' },
+];
+const EYES: { value: EyeFilter; label: string }[] = [{ value: '', label: 'All' }, { value: 'Right', label: 'OD' }, { value: 'Left', label: 'OS' }];
+const PAGE_SIZE = 12;
+
+/** Short, colour-coded summary of what the patient measured, so rows can be triaged at a glance. */
+function ReadingsSummary({ test }: { test: ApiTest }) {
+  const r = readingsOf(test);
+  const parts: { key: string; label: string; value: number; unit: string; cls: string; flag?: string }[] = [];
+  const push = (key: string, label: string, value: number | null, unit: string, tone: { label: string; cls: string } | null) => {
+    if (value !== null) parts.push({ key, label, value, unit, cls: tone?.cls ?? '', flag: tone && tone.label !== 'Normal' ? tone.label : undefined });
+  };
+  push('iod', 'OD', r.iopOD, 'mmHg', iopTone(r.iopOD));
+  push('ios', 'OS', r.iopOS, 'mmHg', iopTone(r.iopOS));
+  push('cod', 'OD', r.cctOD, 'µm', cctTone(r.cctOD));
+  push('cos', 'OS', r.cctOS, 'µm', cctTone(r.cctOS));
+
+  if (parts.length === 0) {
+    return <p className={cn('text-xs line-clamp-2', test.description ? 'text-slate-500 dark:text-slate-400' : 'text-slate-300 italic')}>{test.description || 'No readings or note'}</p>;
+  }
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {parts.map((p) => (
+        <span key={p.key} className={cn('inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black', p.cls || 'bg-slate-50 border-slate-200 text-slate-600')}>
+          {p.label} {p.value}<span className="text-[9px] font-bold opacity-70">{p.unit}</span>
+          {p.flag && <span className="ml-0.5 text-[9px] uppercase">· {p.flag}</span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function TestRow({ test, onOpen }: { test: ApiTest; onOpen: () => void }) {
+  const patient = patientOf(test);
+  const files = filesOf(test);
+  const date = test.createdAt || test.testDate;
+  const waitingDays = date ? dayjs().startOf('day').diff(dayjs(date).startOf('day'), 'day') : 0;
+  const pending = test.status === 'pending_review';
+  const r = readingsOf(test);
+  const urgent = (r.iopOD ?? 0) > 21 || (r.iopOS ?? 0) > 21;
+  const suspicious = isCctOutOfRange(r.cctOD) || isCctOutOfRange(r.cctOS);
+
+  return (
+    <article
+      role="button" tabIndex={0} onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
+      className={cn(
+        'group grid items-center gap-x-5 gap-y-3 p-4 rounded-3xl border bg-white dark:bg-slate-900 cursor-pointer transition-all hover:shadow-lg hover:shadow-primary/5 hover:border-primary/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'grid-cols-[auto_1fr] lg:grid-cols-[72px_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1.3fr)_150px_auto]',
+        pending && (urgent || suspicious) ? 'border-rose-200 dark:border-rose-500/30' : 'border-slate-200 dark:border-slate-800',
+      )}
+    >
+      <div className="relative w-[72px] h-[72px] rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800">
+        {files[0] ? <Preview file={files[0]} size="sm" className="w-full h-full" /> : <div className="w-full h-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-300"><FileText size={22} /></div>}
+        {files.length > 1 && <span className="absolute bottom-1 right-1 inline-flex items-center gap-0.5 rounded-md bg-slate-900/75 text-white text-[9px] font-black px-1.5 py-0.5"><Layers size={9} />{files.length}</span>}
+      </div>
+
+      <div className="flex items-center gap-3 min-w-0">
+        <PatientAvatar user={patient} size={40} />
+        <div className="min-w-0">
+          {patient.id
+            ? <Link to={`/patients/${patient.id}`} onClick={(e) => e.stopPropagation()} className="block text-sm font-black text-slate-900 dark:text-white truncate hover:text-primary">{patient.name || 'Patient'}</Link>
+            : <p className="text-sm font-black text-slate-900 dark:text-white truncate">{patient.name || 'Patient'}</p>}
+          <p className="text-[11px] font-semibold text-slate-400 truncate">{patient.phone || patient.email || 'No contact info'}</p>
+        </div>
+      </div>
+
+      <div className="col-span-2 lg:col-span-1 min-w-0 space-y-1.5">
+        <p className="text-sm font-black text-slate-800 dark:text-slate-100 leading-snug line-clamp-2">{test.testType || 'Medical test'}</p>
+        <span className={cn('inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-black', eyeTone(test.eye))}>{eyeLabel(test.eye)}</span>
+      </div>
+
+      <div className="col-span-2 lg:col-span-1 min-w-0 space-y-1.5">
+        <ReadingsSummary test={test} />
+        {pending && urgent && <p className="flex items-center gap-1 text-[10px] font-black text-rose-600"><AlertTriangle size={11} />High pressure — review first</p>}
+        {pending && suspicious && <p className="flex items-center gap-1 text-[10px] font-black text-rose-600"><AlertTriangle size={11} />Value looks like a typo</p>}
+      </div>
+
+      <div className="text-[11px] font-semibold text-slate-400 leading-tight">
+        {date && <p className="text-xs font-black text-slate-700 dark:text-slate-200">{dayjs(date).format('MMM D, YYYY')}</p>}
+        {date && <p className={cn('mt-0.5', pending && waitingDays >= 2 && 'text-amber-600 font-black')}>{pending ? (waitingDays <= 0 ? 'Waiting since today' : `Waiting ${waitingDays} day${waitingDays === 1 ? '' : 's'}`) : relativeDay(date)}</p>}
+      </div>
+
+      <div className="col-span-2 lg:col-span-1 flex items-center justify-between lg:justify-end gap-3">
+        <StatusBadge status={test.status} className="lg:hidden" />
+        {pending
+          ? <span className="inline-flex items-center gap-1.5 h-10 px-5 rounded-xl bg-primary text-white text-xs font-black shadow-md shadow-primary/20 group-hover:scale-[1.03] transition-transform"><ClipboardCheck size={14} />Review</span>
+          : <span className="inline-flex items-center gap-1 h-10 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-black">View<ChevronRight size={14} /></span>}
+      </div>
+    </article>
+  );
+}
 
 export default function MedicalTestsPage() {
-  const [statusFilter, setStatusFilter] = useState('pending_review');
+  const [status, setStatus] = useState<Status>('pending_review');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [types, setTypes] = useState<string[]>([]);
+  const [eye, setEye] = useState<EyeFilter>('');
+  const [sortChoice, setSortChoice] = useState<'newest' | 'oldest' | null>(null);
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useTests({ 
-    status: statusFilter || undefined,
-    page,
-    limit: 12
-  });
-  const tests = (data as any)?.data || [];
-  const meta = (data as any)?.meta;
-  const [reviewModal, setReviewModal] = useState<any>(null);
-  const [notes, setNotes] = useState('');
-  const reviewMutation = useReviewTest();
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const handleReview = (status: string) => {
-    if (!reviewModal) return;
-    reviewMutation.mutate(
-      { id: reviewModal._id || reviewModal.id, status, doctorNotes: notes },
-      { onSuccess: () => { setReviewModal(null); setNotes(''); } }
-    );
+  // Pending reports default to oldest-first (longest waiting at the top); history to newest-first.
+  const sort = sortChoice ?? (status === 'pending_review' ? 'oldest' : 'newest');
+
+  useEffect(() => {
+    const t = setTimeout(() => { setQuery(search.trim()); setPage(1); }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const filters = { testType: types.length ? types.join(',') : undefined, eye: eye || undefined, search: query || undefined };
+  const list = useTests({ ...filters, status, sort, page, limit: PAGE_SIZE });
+  const stats = useTestStats(filters);
+
+  const tests = useMemo(() => ((list.data as { data?: ApiTest[] } | undefined)?.data ?? []), [list.data]);
+  const pages = (list.data as { meta?: { pages?: number; total?: number } } | undefined)?.meta?.pages ?? 0;
+  const total = (list.data as { meta?: { total?: number } } | undefined)?.meta?.total ?? 0;
+  const counts = (stats.data as { data?: { status?: Record<string, number>; types?: Record<string, number> } } | undefined)?.data;
+  const typeOptions = Object.entries(counts?.types ?? {}).sort((a, b) => b[1] - a[1]);
+
+  const hasFilters = !!query || types.length > 0 || !!eye;
+  const resetFilters = () => { setSearch(''); setQuery(''); setTypes([]); setEye(''); setPage(1); };
+  const toggleType = (t: string) => { setTypes((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t])); setPage(1); };
+
+  const openIndex = openId ? tests.findIndex((t) => t._id === openId) : -1;
+  const openTest = openIndex >= 0 ? tests[openIndex] : null;
+
+  // After a decision, jump to the next report in the list (or the previous one at the end).
+  const handleReviewed = () => {
+    const next = tests[openIndex + 1] ?? tests[openIndex - 1];
+    setOpenId(next && next._id !== openId ? next._id : null);
   };
 
-  const statusTabs = [
-    { label: 'Pending Review', value: 'pending_review', icon: Clock, iconColor: 'text-amber-500' },
-    { label: 'Approved', value: 'approved', icon: CheckCircle2, iconColor: 'text-emerald-500' },
-    { label: 'Rejected', value: 'rejected', icon: XCircle, iconColor: 'text-rose-500' },
-    { label: 'Re-upload Requested', value: 'reupload_requested', icon: RotateCcw, iconColor: 'text-blue-500' },
-  ];
+  const pendingTotal = counts?.status?.pending_review ?? 0;
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Status Tabs */}
-      <Tabs value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setPage(1); }} className="w-full">
-        <TabsList className="bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-[1.25rem] h-auto">
-          {statusTabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              className="flex items-center gap-2 rounded-xl px-7 py-2.5 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-lg shadow-primary/5 cursor-pointer text-sm font-bold transition-all data-[state=active]:text-primary dark:data-[state=active]:text-blue-400"
-            >
-              <tab.icon size={16} className={cn("transition-colors", tab.iconColor)} />
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {/* Tests Grid */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-card rounded-xl shadow-sm border border-border h-48 animate-pulse" />
-          ))}
+      {/* Title + search */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-black text-slate-900 dark:text-white">Medical tests</h2>
+          <p className="text-sm font-semibold text-slate-400">
+            {pendingTotal > 0 ? <><span className="text-amber-600 font-black">{pendingTotal} waiting</span> for your review</> : 'Everything is reviewed — nice work.'}
+          </p>
         </div>
+        <div className="relative w-full sm:w-96">
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search patient name, phone or test type…" aria-label="Search tests"
+            className="w-full h-11 pl-11 pr-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
+          />
+          {search && <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 cursor-pointer"><X size={14} /></button>}
+        </div>
+      </div>
+
+      {/* Status tabs with counts */}
+      <div role="tablist" aria-label="Status" className="flex flex-wrap gap-2">
+        {STATUS_TABS.map((tab) => {
+          const active = status === tab.value;
+          const n = counts?.status?.[tab.value] ?? 0;
+          return (
+            <button key={tab.value} type="button" role="tab" aria-selected={active} onClick={() => { setStatus(tab.value); setSortChoice(null); setPage(1); }}
+              className={cn('inline-flex items-center gap-2 h-11 px-5 rounded-2xl border text-sm font-black transition-all cursor-pointer',
+                active ? 'bg-white dark:bg-slate-900 border-primary/40 shadow-md shadow-primary/10 text-primary dark:text-primary-300' : 'bg-slate-50 dark:bg-slate-800/40 border-transparent text-slate-500 hover:bg-white dark:hover:bg-slate-800')}>
+              <tab.icon size={16} className={tab.tone} />{tab.label}
+              <span className={cn('min-w-6 text-center rounded-lg px-1.5 py-0.5 text-[11px]', active ? 'bg-primary/10' : 'bg-slate-200/70 dark:bg-slate-700', tab.value === 'pending_review' && n > 0 && 'bg-amber-100 text-amber-700')}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-1">Test</span>
+          {typeOptions.length === 0 && <span className="text-xs font-semibold text-slate-300">—</span>}
+          {typeOptions.map(([type, n]) => {
+            const active = types.includes(type);
+            return (
+              <button key={type} type="button" aria-pressed={active} onClick={() => toggleType(type)}
+                className={cn('inline-flex items-center gap-1.5 h-8 px-3 rounded-xl border text-[11px] font-black cursor-pointer transition-all', active ? 'bg-primary text-white border-primary' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary/40')}>
+                {type}<span className={cn('rounded-md px-1 text-[10px]', active ? 'bg-white/20' : 'bg-slate-200/70 dark:bg-slate-700')}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Eye</span>
+          <div role="group" aria-label="Eye" className="inline-flex bg-slate-100/70 dark:bg-slate-800/60 p-1 rounded-xl">
+            {EYES.map((e) => (
+              <button key={e.label} type="button" aria-pressed={eye === e.value} onClick={() => { setEye(e.value); setPage(1); }}
+                className={cn('px-3 py-1 rounded-lg text-[11px] font-black cursor-pointer', eye === e.value ? 'bg-white dark:bg-slate-900 text-primary shadow-sm' : 'text-slate-500')}>{e.label}</button>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Order</span>
+          <div role="group" aria-label="Order" className="inline-flex bg-slate-100/70 dark:bg-slate-800/60 p-1 rounded-xl">
+            {([['oldest', 'Oldest first'], ['newest', 'Newest first']] as const).map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={sort === v} onClick={() => { setSortChoice(v); setPage(1); }}
+                className={cn('px-3 py-1 rounded-lg text-[11px] font-black cursor-pointer', sort === v ? 'bg-white dark:bg-slate-900 text-primary shadow-sm' : 'text-slate-500')}>{label}</button>
+            ))}
+          </div>
+        </div>
+        {hasFilters && <button type="button" onClick={resetFilters} className="ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-[11px] font-black text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><RotateCcw size={12} />Clear filters</button>}
+      </div>
+
+      {/* List */}
+      {list.isLoading ? (
+        <div className="space-y-3">{[1, 2, 3, 4].map((i) => <div key={i} className="h-[104px] rounded-3xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />)}</div>
       ) : tests.length === 0 ? (
         <EmptyState
-          icon={FileIcon}
-          title="No tests found"
-          description={`There are currently no medical tests with the status "${statusTabs.find(t => t.value === statusFilter)?.label}".`}
+          icon={FileText}
+          title={hasFilters ? 'No tests match your filters' : `No ${STATUS_TABS.find((t) => t.value === status)?.label.toLowerCase()} tests`}
+          description={hasFilters ? 'Try a different search, or clear the filters.' : status === 'pending_review' ? 'You’re all caught up. New patient uploads will show up here.' : 'Nothing here yet.'}
+          action={hasFilters ? { label: 'Clear filters', onClick: resetFilters, icon: RotateCcw } : undefined}
         />
       ) : (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tests.map((test: any) => (
-            <div key={test._id || test.id} className="p-6 rounded-4xl border border-slate-100 dark:border-slate-800 hover:shadow-2xl hover:shadow-primary/5 transition-all group flex flex-col h-full bg-white dark:bg-slate-900">
-              <div className="flex items-center justify-between mb-2">
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                  Issued: {formatDateTime(test.createdAt || test.testDate)}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-4 mb-4">
-                <h4 className="font-black text-slate-900 dark:text-white text-lg leading-snug group-hover:text-primary transition-colors dark:group-hover:text-primary-300">
-                  {test.testType || test.title || 'Medical Record'}
-                </h4>
-                {test.eye && (
-                  <span className="flex items-center gap-1.5 px-3.5 py-1.5 bg-pharco-blue-royal text-white rounded-2xl text-[10px] font-black shadow-md shadow-secondary/20 shrink-0 transition-transform hover:scale-105">
-                    <Eye size={14} strokeWidth={3} />
-                    {test.eye} Eye
-                  </span>
-                )}
-              </div>
-
-              {(test.patientId?.user || test.patientId?.userId) && (
-                <div className="flex items-center gap-3 mb-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black shadow-inner dark:text-primary-300">
-                     {(test.patientId.user || test.patientId.userId).name?.charAt(0) || 'P'}
-                   </div>
-                   <div className="flex flex-col">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">{(test.patientId.user || test.patientId.userId).name || 'Anonymous Patient'}</span>
-                      <span className="text-[10px] text-slate-500 font-medium dark:text-slate-400">{(test.patientId.user || test.patientId.userId).phone || (test.patientId.user || test.patientId.userId).email || 'No Contact Info'}</span>
-                   </div>
-                </div>
-              )}
-
-              {/* Attached test image thumbnail preview */}
-              {test.fileUrl && !test.fileUrl.toLowerCase().endsWith('.pdf') && (
-                <div className="w-full h-32 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-center mb-4 relative group">
-                  <img src={test.fileUrl} alt="Attached test" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-all" />
-                </div>
-              )}
-
-              <div className="space-y-4 mb-6">
-                {/* Intraocular Pressure (IOP) Mini Panel */}
-                {(test.iopOD !== undefined || test.iopOS !== undefined) && (
-                  <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                    {test.iopOD !== undefined && (
-                      <div className="flex flex-col">
-                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Right (OD)</span>
-                        <span className={cn("text-xs font-black mt-0.5", 
-                          test.iopOD > 21 ? "text-rose-500" : test.iopOD < 10 ? "text-amber-500" : "text-emerald-500"
-                        )}>{test.iopOD} <span className="text-[8px] font-semibold text-slate-400">mmHg</span></span>
-                      </div>
-                    )}
-                    {test.iopOS !== undefined && (
-                      <div className="flex flex-col">
-                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Left (OS)</span>
-                        <span className={cn("text-xs font-black mt-0.5", 
-                          test.iopOS > 21 ? "text-rose-500" : test.iopOS < 10 ? "text-amber-500" : "text-emerald-500"
-                        )}>{test.iopOS} <span className="text-[8px] font-semibold text-slate-400">mmHg</span></span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="p-4 rounded-2xl bg-slate-50/50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800">
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Patient Narrative</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed italic">
-                    "{test.description || 'No description provided by patient.'}"
-                  </p>
-                </div>
-
-                {test.doctorNotes && (
-                  <div className="p-4 rounded-2xl bg-amber-50/30 dark:bg-amber-500/5 border border-amber-100/50 dark:border-amber-900/50 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-2 opacity-10">
-                      <ClipboardCheck size={40} />
-                    </div>
-                    <p className="text-[8px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                      <ClipboardCheck size={10} />
-                      Clinical Evaluation
-                    </p>
-                    <p className="text-xs text-amber-700 dark:text-amber-300 font-bold leading-relaxed">
-                      {test.doctorNotes}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-auto pt-4 border-t border-slate-50 dark:border-slate-800 flex items-center justify-between">
-                <span className={cn('px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border', getStatusColor(test.status))}>
-                   {test.status?.replace(/_/g, ' ')}
-                </span>
-
-                {statusFilter === 'pending_review' ? (
-                  <button
-                    onClick={() => { setReviewModal(test); setNotes(test.doctorNotes || ''); }}
-                    className="flex items-center justify-center gap-2 h-10 px-6 bg-primary hover:bg-primary/95 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20 shrink-0"
-                  >
-                    Review Test
-                  </button>
-                ) : (
-                  test.fileUrl && (
-                    <a href={test.fileUrl} target="_blank" rel="noopener noreferrer">
-                      <button className="h-10 px-5 bg-primary/5 hover:bg-primary/10 text-primary rounded-2xl border border-primary/10 flex items-center gap-2.5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5 dark:text-primary-300">
-                         <span className="text-[10px] font-black uppercase tracking-widest">Open File</span>
-                         <ExternalLink size={14} strokeWidth={3} />
-                      </button>
-                    </a>
-                  )
-                )}
-              </div>
-            </div>
-          ))}
+        <div className={cn('space-y-3 transition-opacity', list.isFetching && 'opacity-70')}>
+          <p className="text-xs font-bold text-slate-400">{total} report{total === 1 ? '' : 's'}</p>
+          {tests.map((t) => <TestRow key={t._id} test={t} onOpen={() => setOpenId(t._id)} />)}
+          <Pagination currentPage={page} totalPages={pages} onPageChange={setPage} />
         </div>
-          <Pagination
-            currentPage={page}
-            totalPages={meta?.pages || 0}
-            onPageChange={setPage}
-          />
-        </>
       )}
 
-      {/* Review Dialog */}
-      <Dialog open={!!reviewModal} onOpenChange={() => setReviewModal(null)}>
-        <DialogContent className="max-w-5xl rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl dark:bg-slate-900">
-          {reviewModal && (
-            <div className="flex flex-col max-h-[90vh]">
-              {/* Header */}
-              <div className="p-6 md:p-8 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black shadow-inner text-xl dark:text-primary-300">
-                    {(reviewModal.patientId?.user || reviewModal.patientId?.userId)?.name?.charAt(0) || 'P'}
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">
-                      Issued: {formatDateTime(reviewModal.createdAt || reviewModal.testDate)}
-                    </span>
-                    <h3 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight">
-                      {reviewModal.testType || reviewModal.title || 'Medical Record'}
-                    </h3>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-3 self-start md:self-auto">
-                  {reviewModal.eye && (
-                    <span className="flex items-center gap-2 px-4 py-2 bg-pharco-blue-royal text-white rounded-2xl text-xs font-black shadow-md shadow-secondary/20 transition-transform hover:scale-105">
-                      <Eye size={16} strokeWidth={3} />
-                      {reviewModal.eye} Eye
-                    </span>
-                  )}
-                  <span className={cn('px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border', getStatusColor(reviewModal.status))}>
-                     {reviewModal.status?.replace(/_/g, ' ')}
-                  </span>
-                </div>
-              </div>
-
-              {/* Grid Content */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto">
-                
-                {/* Left Side: File Visualizer (5/12 cols) */}
-                <div className="lg:col-span-5 p-6 md:p-8 bg-slate-50 dark:bg-slate-950/20 border-b lg:border-b-0 lg:border-r border-slate-100 dark:border-slate-800 flex flex-col min-h-[350px] lg:min-h-[500px]">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Test Attachment / المرفقات</p>
-                  
-                  {reviewModal.fileUrl ? (
-                    (() => {
-                      const isPDF = reviewModal.fileUrl.toLowerCase().endsWith('.pdf') || reviewModal.fileType === 'application/pdf';
-                      
-                      if (isPDF) {
-                        return (
-                          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl gap-4">
-                            <div className="p-4 bg-rose-500/10 text-rose-500 rounded-2xl shadow-inner">
-                              <FileIcon size={40} />
-                            </div>
-                            <div>
-                              <p className="text-sm font-bold text-slate-900 dark:text-white">PDF Document Attached</p>
-                              <p className="text-xs text-slate-400 mt-1">Please view the PDF report in a new tab to inspect full results.</p>
-                            </div>
-                            <a href={reviewModal.fileUrl} target="_blank" rel="noopener noreferrer" className="mt-2">
-                              <button className="h-10 px-6 bg-primary text-white rounded-xl text-xs font-bold shadow-lg shadow-primary/20 flex items-center gap-2 hover:scale-[1.02] transition-transform">
-                                <ExternalLink size={14} />
-                                <span>Open PDF Report</span>
-                              </button>
-                            </a>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div className="flex-1 relative group rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-                          <img 
-                            src={reviewModal.fileUrl} 
-                            alt="Test attachment" 
-                            className="max-w-full max-h-[380px] object-contain rounded-2xl p-2" 
-                          />
-                          <a 
-                            href={reviewModal.fileUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-xs pointer-events-none group-hover:pointer-events-auto"
-                          >
-                            <ExternalLink size={18} />
-                            <span>View Full Image</span>
-                          </a>
-                        </div>
-                      );
-                    })()
-                  ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl gap-3">
-                      <FileIcon size={36} className="text-slate-300" />
-                      <p className="text-xs font-semibold text-slate-400">No test images/documents attached.</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Right Side: Clinical Info & Form (7/12 cols) */}
-                <div className="lg:col-span-7 p-6 md:p-8 space-y-6 flex flex-col justify-between">
-                  <div className="space-y-6">
-                    {/* Patient Card */}
-                    <div className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
-                      <div>
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Patient Info</span>
-                        <p className="text-sm font-black text-slate-800 dark:text-slate-200">
-                          {(reviewModal.patientId?.user || reviewModal.patientId?.userId)?.name || 'Anonymous Patient'}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Contact</span>
-                        <p className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                          {(reviewModal.patientId?.user || reviewModal.patientId?.userId)?.phone || (reviewModal.patientId?.user || reviewModal.patientId?.userId)?.email || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Intraocular Pressure (IOP) Gauge Dashboard */}
-                    {(reviewModal.iopOD !== undefined || reviewModal.iopOS !== undefined) && (
-                      <div className="space-y-3">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Intraocular Pressure (IOP) / ضغط العين</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          {/* Right Eye (OD) Gauge */}
-                          {reviewModal.iopOD !== undefined && (
-                            (() => {
-                              const status = getIOPStatus(reviewModal.iopOD);
-                              const pct = Math.min(100, Math.max(0, (reviewModal.iopOD / 40) * 100));
-                              return (
-                                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/20 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                                  <div className="flex items-center justify-between mb-2">
-                                    <div>
-                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Right Eye (OD)</span>
-                                      <span className="text-[8px] text-slate-400 font-medium">العين اليمنى</span>
-                                    </div>
-                                    {status && (
-                                      <span className={cn('px-2.5 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-wider', status.color)}>
-                                        {status.label}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="my-2.5 flex items-baseline gap-1">
-                                    <span className={cn("text-2xl font-black", 
-                                      status?.status === 'success' ? 'text-emerald-500' :
-                                      status?.status === 'warning' ? 'text-amber-500' : 'text-rose-500'
-                                    )}>{reviewModal.iopOD}</span>
-                                    <span className="text-[10px] font-semibold text-slate-400">mmHg</span>
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full relative overflow-hidden">
-                                      <div 
-                                        className={cn("h-full rounded-full transition-all duration-500", 
-                                          status?.status === 'success' ? 'bg-emerald-500' :
-                                          status?.status === 'warning' ? 'bg-amber-500' : 'bg-rose-500'
-                                        )} 
-                                        style={{ width: `${pct}%` }} 
-                                      />
-                                    </div>
-                                    <div className="flex justify-between text-[7px] font-black text-slate-400 uppercase tracking-wider px-0.5">
-                                      <span>0</span>
-                                      <span className="text-emerald-500">10 (Low)</span>
-                                      <span className="text-emerald-500">21 (High)</span>
-                                      <span>40+</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })()
-                          )}
-
-                          {/* Left Eye (OS) Gauge */}
-                          {reviewModal.iopOS !== undefined && (
-                            (() => {
-                              const status = getIOPStatus(reviewModal.iopOS);
-                              const pct = Math.min(100, Math.max(0, (reviewModal.iopOS / 40) * 100));
-                              return (
-                                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/20 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                                  <div className="flex items-center justify-between mb-2">
-                                    <div>
-                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Left Eye (OS)</span>
-                                      <span className="text-[8px] text-slate-400 font-medium">العين اليسرى</span>
-                                    </div>
-                                    {status && (
-                                      <span className={cn('px-2.5 py-0.5 rounded-full text-[8px] font-bold border uppercase tracking-wider', status.color)}>
-                                        {status.label}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="my-2.5 flex items-baseline gap-1">
-                                    <span className={cn("text-2xl font-black", 
-                                      status?.status === 'success' ? 'text-emerald-500' :
-                                      status?.status === 'warning' ? 'text-amber-500' : 'text-rose-500'
-                                    )}>{reviewModal.iopOS}</span>
-                                    <span className="text-[10px] font-semibold text-slate-400">mmHg</span>
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-700 rounded-full relative overflow-hidden">
-                                      <div 
-                                        className={cn("h-full rounded-full transition-all duration-500", 
-                                          status?.status === 'success' ? 'bg-emerald-500' :
-                                          status?.status === 'warning' ? 'bg-amber-500' : 'bg-rose-500'
-                                        )} 
-                                        style={{ width: `${pct}%` }} 
-                                      />
-                                    </div>
-                                    <div className="flex justify-between text-[7px] font-black text-slate-400 uppercase tracking-wider px-0.5">
-                                      <span>0</span>
-                                      <span className="text-emerald-500">10 (Low)</span>
-                                      <span className="text-emerald-500">21 (High)</span>
-                                      <span>40+</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })()
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Patient's Narrative */}
-                    <div className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Patient's Narrative / وصف المريض</p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed italic">
-                        "{reviewModal.description || 'No description provided.'}"
-                      </p>
-                    </div>
-
-                    {/* Clinical Assessment Form */}
-                    <div className="space-y-2">
-                      <label className="block text-[9px] font-black text-slate-900 dark:text-white uppercase tracking-widest opacity-60">Add Clinical Assessment / التقييم الطبي</label>
-                      <textarea
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        rows={4}
-                        placeholder="Provide professional notes, advice, or next steps for the patient..."
-                        className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 rounded-3xl text-xs font-semibold focus:border-primary focus:ring-4 focus:ring-primary/10 shadow-inner transition-all outline-none resize-none leading-relaxed"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Actions Console */}
-                  <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap sm:flex-nowrap gap-3">
-                     <button
-                       onClick={() => handleReview('approved')}
-                       disabled={reviewMutation.isPending}
-                       className="flex-1 flex items-center justify-center gap-2 h-11 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-50 hover:scale-[1.02] active:scale-[0.98]"
-                     >
-                       {reviewMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <><CheckCircle2 size={16} /> Approve & Save</>}
-                     </button>
-                     
-                     <button
-                       onClick={() => handleReview('rejected')}
-                       disabled={reviewMutation.isPending}
-                       className="flex-1 flex items-center justify-center gap-2 h-11 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-rose-500/20 disabled:opacity-50 hover:scale-[1.02] active:scale-[0.98]"
-                     >
-                       <XCircle size={16} /> Reject
-                     </button>
-
-                     <button
-                       onClick={() => handleReview('reupload_requested')}
-                       disabled={reviewMutation.isPending}
-                       className="flex-1 flex items-center justify-center gap-2 h-11 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 hover:scale-[1.02] active:scale-[0.98]"
-                     >
-                       <RotateCcw size={16} /> Re-upload
-                     </button>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {openTest && (
+        <TestReviewDialog
+          key={openTest._id}
+          test={openTest}
+          position={openIndex + 1}
+          total={tests.length}
+          onPrev={openIndex > 0 ? () => setOpenId(tests[openIndex - 1]._id) : undefined}
+          onNext={openIndex < tests.length - 1 ? () => setOpenId(tests[openIndex + 1]._id) : undefined}
+          onClose={() => setOpenId(null)}
+          onReviewed={handleReviewed}
+          onRefresh={() => void list.refetch()}
+          refreshing={list.isFetching}
+        />
+      )}
     </div>
   );
 }

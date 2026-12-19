@@ -74,7 +74,7 @@ export function readingsFromDescription(description: unknown): { od: number | nu
   return { od: pick('OD'), os: pick('OS') };
 }
 
-function filesOf(item: any): TestFile[] {
+export function filesOf(item: any): TestFile[] {
   if (Array.isArray(item.attachments) && item.attachments.length) {
     return item.attachments.filter((a: any) => a?.url).map((a: any) => ({ url: a.url, type: a.type, name: a.name, size: a.size }));
   }

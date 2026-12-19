@@ -4,6 +4,9 @@ export const testsApi = {
   getAll: (params?: Record<string, unknown>) =>
     apiClient.get('/tests', { params }),
 
+  stats: (params?: Record<string, unknown>) =>
+    apiClient.get('/tests/stats', { params }),
+
   getById: (id: string) =>
     apiClient.get(`/tests/${id}`),
 

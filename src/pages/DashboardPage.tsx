@@ -235,7 +235,7 @@ export default function DashboardPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                                     {articles.length > 0 ? articles.map((article: any) => (
-                                        <Link key={article._id} to={`/articles/${article.slug}`} className="group/card">
+                                        <Link key={article._id} to={`/articles/${article._id}`} className="group/card">
                                             <div className="bg-white dark:bg-slate-900 p-6 rounded-4xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 h-full flex flex-col">
                                                 <div className="relative h-44 w-full overflow-hidden rounded-3xl mb-6">
                                                     <img

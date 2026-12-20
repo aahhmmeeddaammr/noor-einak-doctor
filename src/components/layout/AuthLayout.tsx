@@ -2,12 +2,12 @@ import { useUIStore } from '../../stores/uiStore';
 import { Outlet, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 // Using /logo.png directly
-import { Stethoscope, Moon, Sun, Languages } from 'lucide-react';
+import { Stethoscope, Moon, Sun } from 'lucide-react';
 import { LOGIN_COPY } from '@/lib/loginCopy';
 import PartnerLogos from '@/components/shared/PartnerLogos';
 
 export default function AuthLayout() {
-  const { theme, toggleTheme, lang, toggleLang } = useUIStore();
+  const { theme, toggleTheme, lang } = useUIStore();
   const t = LOGIN_COPY[lang];
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -72,16 +72,6 @@ export default function AuthLayout() {
         className="fixed right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-      </button>
-
-      <button
-        type="button"
-        onClick={toggleLang}
-        aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
-        className="fixed right-16 top-4 z-50 flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-bold text-foreground shadow-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Languages size={18} />
-        {lang === 'ar' ? 'English' : 'العربية'}
       </button>
 
       {/* Form Column */}

@@ -2,10 +2,14 @@ import { useUIStore } from '../../stores/uiStore';
 import { Outlet, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 // Using /logo.png directly
-import { ShieldCheck, Moon, Sun } from 'lucide-react';
+import { Stethoscope, Moon, Sun, Languages } from 'lucide-react';
+import { LOGIN_COPY } from '@/lib/loginCopy';
+import PartnerLogos from '@/components/shared/PartnerLogos';
 
 export default function AuthLayout() {
-  const { theme, toggleTheme } = useUIStore();
+  const { theme, toggleTheme, lang, toggleLang } = useUIStore();
+  const t = LOGIN_COPY[lang];
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const _hasHydrated = useAuthStore((s) => s._hasHydrated);
 
@@ -42,34 +46,21 @@ export default function AuthLayout() {
             <span className="text-2xl font-black tracking-tighter text-white uppercase">NOOR<span className="text-pharco-orange">EINAK</span></span>
           </div>
 
-          <div className="space-y-6 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-300">
-              <ShieldCheck size={14} className="text-indigo-400" />
-              Doctor Portal Access
+          <div className="space-y-6 max-w-xl" dir={dir}>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-xs font-bold tracking-wide text-indigo-300">
+              <Stethoscope size={14} className="text-indigo-400" />
+              {t.portal}
             </div>
-            <h1 className="text-6xl xl:text-7xl font-black tracking-tight leading-[0.95] text-white">
-              Welcome to <br /> 
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-pharco-blue-light via-white to-pharco-orange">
-                Noor Einak.
-              </span>
+            <h1 className="text-5xl xl:text-6xl font-black tracking-tight leading-[1.1] text-white">
+              {t.brand}
             </h1>
-            <p className="text-lg text-slate-400 font-medium leading-relaxed max-w-lg">
-              The professional medical platform for eye care specialists.
-            </p>
+            <p className="text-2xl font-bold leading-snug text-indigo-200">{t.tagline}</p>
+            <p className="text-lg text-slate-400 font-medium leading-relaxed max-w-lg">{t.description}</p>
           </div>
         </div>
 
-        <div className="relative z-10">
-          <div className="grid grid-cols-2 gap-8 pt-12 border-t border-white/5">
-            <div>
-              <p className="text-4xl font-black text-white leading-none">2.5k+</p>
-              <p className="text-xs font-black text-indigo-400 uppercase tracking-widest mt-2">Active Patients</p>
-            </div>
-            <div>
-              <p className="text-4xl font-black text-white leading-none">100%</p>
-              <p className="text-xs font-black text-indigo-400 uppercase tracking-widest mt-2">Secure Portal</p>
-            </div>
-          </div>
+        <div className="relative z-10 pt-10 border-t border-white/10" dir={dir}>
+          <PartnerLogos caption={t.supervision} dark />
         </div>
       </div>
 
@@ -81,6 +72,16 @@ export default function AuthLayout() {
         className="fixed right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+      </button>
+
+      <button
+        type="button"
+        onClick={toggleLang}
+        aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+        className="fixed right-16 top-4 z-50 flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-bold text-foreground shadow-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Languages size={18} />
+        {lang === 'ar' ? 'English' : 'العربية'}
       </button>
 
       {/* Form Column */}
